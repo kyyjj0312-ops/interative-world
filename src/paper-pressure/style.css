@@ -1,0 +1,371 @@
+:root {
+  font-family: Inter, Arial, 'Apple SD Gothic Neo', sans-serif;
+  background: #eeece3;
+  color: #201f1b;
+  color-scheme: light;
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-width: 290px;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #263cdd;
+  outline-offset: 4px;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.studio {
+  width: min(1500px, 100%);
+  margin: auto;
+  padding: 0 clamp(18px, 3.6vw, 64px);
+}
+header,
+footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font:
+    11px ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+}
+header {
+  height: 70px;
+  border-bottom: 1px solid #c7c3b5;
+}
+header a {
+  color: inherit;
+  font-weight: 800;
+  text-decoration: none;
+  letter-spacing: -0.05em;
+  font-size: 17px;
+}
+header a span {
+  margin-left: 5px;
+  color: #263cdd;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.7fr) minmax(0, 1.65fr);
+  gap: clamp(22px, 4vw, 72px);
+  padding: 28px 0;
+}
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(10px, 6vh, 68px) 0 14px;
+}
+h1 {
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: -0.09em;
+  font-size: clamp(54px, 7.6vw, 118px);
+  margin: 0;
+}
+h1 span {
+  color: #263cdd;
+}
+.intro {
+  font-size: clamp(16px, 2vw, 23px);
+  line-height: 1.55;
+  font-weight: 600;
+  letter-spacing: -0.065em;
+  margin: 28px 0;
+}
+.controls {
+  max-width: 360px;
+}
+.primary,
+.tool-row button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 15px;
+  border: 1px solid #22231f;
+  gap: 6px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 14px;
+}
+.primary {
+  background: #2335d5;
+  color: #fff;
+  border-color: #2335d5;
+}
+.primary:hover:not(:disabled) {
+  background: #1625b6;
+}
+.tool-row button {
+  background: none;
+}
+.tool-row button:hover:not(:disabled) {
+  background: #e2dfd1;
+}
+.tool-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+#message {
+  font-size: 12px;
+  color: #575448;
+  min-height: 2.6em;
+  line-height: 1.55;
+}
+.viewer {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  height: clamp(440px, calc(100svh - 185px), 780px);
+  background: radial-gradient(ellipse at 50% 47%, #354bdc, #1828a5 82%);
+  color: white;
+  overflow: hidden;
+}
+#stage,
+.guide {
+  position: absolute;
+  inset: 0;
+}
+#stage canvas {
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+#stage canvas:active {
+  cursor: grabbing;
+}
+.guide {
+  pointer-events: none;
+  z-index: 1;
+  inset: 45px 19px;
+  border: 1px solid #d4ddff24;
+  display: grid;
+  grid-template: 1fr 1fr / 1fr 1fr;
+}
+.guide i {
+  width: 12px;
+  height: 12px;
+  border-top: 1px solid #d4ddff85;
+  border-left: 1px solid #d4ddff85;
+}
+.guide i:nth-child(2) {
+  justify-self: end;
+  rotate: 90deg;
+}
+.guide i:nth-child(3) {
+  align-self: end;
+  rotate: 270deg;
+}
+.guide i:nth-child(4) {
+  justify-self: end;
+  align-self: end;
+  rotate: 180deg;
+}
+.viewer-head,
+.viewer-caption {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  left: 20px;
+  right: 20px;
+  font:
+    11px ui-monospace,
+    monospace;
+  letter-spacing: 0.07em;
+}
+.viewer-head {
+  top: 17px;
+  display: flex;
+  justify-content: space-between;
+}
+.viewer-head i {
+  display: inline-block;
+  background: #e0ff83;
+  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+  margin: 0 5px 1px 0;
+}
+.viewer-caption {
+  bottom: 16px;
+  text-align: center;
+}
+footer {
+  border-top: 1px solid #c7c3b5;
+  min-height: 44px;
+  color: #555348;
+  letter-spacing: 0;
+}
+dialog {
+  width: min(435px, 95vw);
+  max-height: 93svh;
+  border: 1px solid #b6b2a5;
+  background: #eeece3;
+  color: inherit;
+  padding: 18px;
+}
+dialog::backdrop {
+  background: #111735b8;
+  backdrop-filter: blur(6px);
+}
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.dialog-head h2 {
+  margin: 0;
+  font-size: 21px;
+}
+.dialog-head button {
+  border: 0;
+  background: none;
+  font-size: 27px;
+}
+.camera-frame {
+  position: relative;
+  aspect-ratio: 4/3;
+  background: #232537;
+  overflow: hidden;
+}
+video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+.face-guide {
+  position: absolute;
+  inset: 9% 27% 11%;
+  border: 1px dashed #fff9;
+  border-radius: 50%;
+  pointer-events: none;
+}
+#camera-message {
+  position: absolute;
+  bottom: 4px;
+  left: 10px;
+  right: 10px;
+  color: #fff;
+  font-size: 13px;
+}
+dialog > p {
+  line-height: 1.55;
+  font-size: 13px;
+}
+@media (max-width: 690px) {
+  header {
+    height: 52px;
+  }
+  .layout {
+    grid-template-columns: 1fr;
+    padding: 16px 0;
+    gap: 12px;
+  }
+  .sidebar {
+    padding: 6px 0 0;
+    display: contents;
+  }
+  .sidebar > div:first-child {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 8px;
+  }
+  h1 {
+    font-size: clamp(48px, 12vw, 73px);
+  }
+  .intro {
+    font-size: 14px;
+    margin: 0;
+    text-align: right;
+  }
+  .viewer {
+    height: clamp(350px, 52svh, 500px);
+    grid-row: 2;
+  }
+  .controls {
+    max-width: none;
+  }
+  .index {
+    font-size: 8px;
+  }
+  footer {
+    font-size: 9px;
+  }
+  .guide {
+    inset: 35px 13px;
+  }
+  .viewer-head,
+  .viewer-caption {
+    left: 14px;
+    right: 14px;
+  }
+}
+
+/* A dark work surface keeps the lit paper edges readable. */
+:root {
+  background: #141414;
+  color: #f2ece0;
+}
+header,
+footer {
+  border-color: #494349;
+}
+header a span,
+h1 span {
+  color: #ff6ab6;
+}
+.primary {
+  color: #171017;
+  background: #ff6ab6;
+  border-color: #ff6ab6;
+}
+.primary:hover:not(:disabled) {
+  background: #ffa0cf;
+}
+.tool-row button {
+  border-color: #766974;
+}
+.tool-row button:hover:not(:disabled) {
+  background: #392936;
+}
+#message,
+footer {
+  color: #b9acaf;
+}
+.viewer {
+  background: radial-gradient(
+    ellipse at 49% 43%,
+    #353037,
+    #211b22 73%,
+    #18161a
+  );
+}
+.viewer-head i {
+  background: #ff6ab6;
+}
+dialog {
+  color: #262025;
+}
