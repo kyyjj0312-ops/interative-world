@@ -17,13 +17,14 @@ import {
   type Resident,
 } from './enroll'
 import { createSnowfall } from './snowfall'
+import { createReactions } from './reactions'
 import './style.css'
 
 document.title = '작은 숲별 · Little Grove'
 const leaf =
   '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M4 7c11-2 15 3 14 13C8 22 4 16 4 7Zm15 8C18 7 22 3 29 3c1 8-3 13-10 12Z"/><path d="M9 12q9 8 10 16m-3-9 8-10" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
 document.querySelector('#app')!.innerHTML =
-  `<main class="grove"><div class="stage"></div><header><a href="./">${leaf} Little Grove</a><button class="reset" title="처음 시점으로">⌖ <span>전체 보기</span></button></header><section class="identity"><small>WINTER IN LITTLE GROVE</small><h1>작은 숲별<span>.</span></h1><p>눈 내리는 크리스마스 마을</p></section><div class="census"><i></i> 주민 <b>0</b>명</div><div class="dock"><div class="dock-actions"><button class="meeting" aria-pressed="false">주민 회의</button><button class="join">${leaf} 입주하기 <span>＋</span></button></div><p>배경 드래그로 회전 · 주민 드래그로 이동</p></div><aside class="conversation" hidden aria-label="주민 대화"><strong></strong><p aria-live="polite"></p><div><button type="button" data-topic="snow">눈 이야기</button><button type="button" data-topic="christmas">크리스마스 이야기</button><button type="button" data-topic="close">대화 끝내기</button></div></aside><div class="pit-label" hidden>방출 구덩이</div><div class="announcement" role="status"></div>
+  `<main class="grove"><div class="stage"></div><header><a href="./">${leaf} Little Grove</a><button class="reset" title="처음 시점으로">⌖ <span>전체 보기</span></button></header><section class="identity"><small>WINTER IN LITTLE GROVE</small><h1>작은 숲별<span>.</span></h1><p>눈 내리는 크리스마스 마을</p></section><div class="census"><i></i> 주민 <b>0</b>명</div><div class="dock"><div class="dock-actions"><button class="meeting" aria-pressed="false">주민 회의</button><button class="join">${leaf} 입주하기 <span>＋</span></button></div><p>배경 드래그로 회전 · 주민 드래그로 이동</p></div><aside class="conversation" hidden aria-label="주민 대화"><strong></strong> <span class="reaction-status" role="status"></span><p aria-live="polite"></p><div><button type="button" data-topic="snow">눈 이야기</button><button type="button" data-topic="christmas">크리스마스 이야기</button><button type="button" data-topic="close">대화 끝내기</button></div></aside><div class="pit-label" hidden>방출 구덩이</div><div class="announcement" role="status"></div>
 <dialog><form><button type="button" class="close" aria-label="닫기">×</button><small>LITTLE GROVE</small><h2>숲별에 입주하기</h2><label>주민 이름<input required maxlength="16" name="name" placeholder="이름을 입력해 주세요"></label><label>캐릭터 이미지<input type="file" accept="image/*" required></label><div class="texture-editor" hidden><p>이미지 위를 문질러 색을 입혀 보세요.</p><canvas aria-label="캐릭터 텍스처 편집"></canvas><div><label>붓 색 <input type="color" value="#bd555d"></label><button type="button">원본으로</button></div></div><div class="capture"><video hidden muted playsinline></video><img class="portrait" hidden alt="촬영한 얼굴"><button type="button" class="shutter">카메라 켜고 촬영</button></div><p>얼굴을 중앙에 맞추면 5초 후 촬영해요. 사진과 주민은 이 브라우저에 저장돼요.</p><div role="status" aria-live="polite"></div><button class="complete" type="submit" disabled>입주 완료</button></form></dialog></main>`
 const stage = document.querySelector<HTMLDivElement>('.stage')!
 const announcement = document.querySelector<HTMLElement>('.announcement')!
@@ -40,7 +41,8 @@ async function start() {
   const snowfall = createSnowfall()
   scene.add(snowfall.points)
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-  world.add(createTerrain())
+  const terrain = createTerrain()
+  world.add(terrain)
   const camera = new T.PerspectiveCamera(39, 1, 0.1, 100)
   const controls = new OrbitControls(camera, renderer.domElement)
   controls.enablePan = false
@@ -67,36 +69,120 @@ async function start() {
   }
   const walkers: Walker[] = []
   const grove = document.querySelector<HTMLElement>('.grove')!
-  const courtyardCamera = new T.OrthographicCamera(-2, 2, 2, -2, 0.1, 50)
-  courtyardCamera.position.set(0, 2.25, 8)
-  courtyardCamera.lookAt(0, 0.86, 0)
-  let courtyard: T.Scene | undefined
-  let portraitModel: T.Group | undefined
-  let talkingTo: Walker | undefined
-  let openedAt = 0
+  const reactions = createReactions()
+  const viewStart = new T.Vector3()
+  const viewStartRotation = new T.Quaternion()
+  const conversationPosition = new T.Vector3()
+  const conversationRotation = new T.Quaternion()
+  const viewTarget = new T.Vector3()
+  const surfaceUp = new T.Vector3()
+  const forward = new T.Vector3()
+  const cameraEnd = new T.Vector3()
+  const cameraEndRotation = new T.Quaternion()
+  const surfaceMatrix = new T.Matrix4()
+  const flatProjection = new T.OrthographicCamera()
+  const flatNear = new T.Vector3()
+  const flatFar = new T.Vector3()
+  const sightline = new T.Raycaster()
+  const sight = new T.Vector3()
+  const checkEye = new T.Vector3()
+  const eyeOffset = new T.Vector3()
+  const localUp = new T.Vector3(0, 1, 0)
+  let heading = 0
+  let lastPointer: { x: number; y: number } | undefined
 
-  function openCourtyard(walker: Walker) {
-    if (!courtyard) {
-      courtyard = new T.Scene()
-      courtyard.fog = new T.Fog('#ccdfed', 8, 20)
-      courtyard.add(createTerrain(true), snowfall.points.clone())
-      courtyard.add(new T.HemisphereLight(0xeaf6ff, 0xc1d4e5, 2.05))
-      courtyard.add(sun.clone())
+  function chooseHeading() {
+    surfaceUp.copy(conversationPosition).normalize()
+    viewTarget.copy(conversationPosition).addScaledVector(surfaceUp, 0.43)
+    eyeOffset.set(1, 0, 0).applyQuaternion(conversationRotation)
+    let best = Infinity
+    for (const turn of [0, -0.42, 0.42, -0.83, 0.83, -1.25, 1.25, Math.PI]) {
+      forward
+        .set(Math.sin(turn), 0, Math.cos(turn))
+        .applyQuaternion(conversationRotation)
+      cameraEnd
+        .copy(viewTarget)
+        .addScaledVector(forward, 3.15)
+        .addScaledVector(surfaceUp, 0.35)
+      let score = Math.abs(turn) * 0.13
+      for (const side of [0, -0.17, 0.17]) {
+        checkEye.copy(viewTarget).addScaledVector(eyeOffset, side)
+        sight.subVectors(checkEye, cameraEnd)
+        sightline.far = sight.length() - 0.08
+        sightline.set(cameraEnd, sight.normalize())
+        if (sightline.intersectObject(terrain, true).length) score += 1
+      }
+      if (score < best) {
+        best = score
+        heading = turn
+      }
+      if (best === 0) break
     }
-    portraitModel?.removeFromParent()
-    portraitModel = walker.model.clone(true)
-    portraitModel.position.set(0, 0, 0.24)
-    portraitModel.rotation.set(0, 0, 0)
-    portraitModel.scale.setScalar(1.52)
-    courtyard.add(portraitModel)
+  }
+  let startFov = 39,
+    openedAt = 0,
+    fleeing = false,
+    runSide = 1
+  let talkingTo: Walker | undefined
+  let reactionTimer: number | undefined
+  let lastTap = -Infinity
+
+  function openConversation(walker: Walker) {
+    viewStart.copy(camera.position)
+    viewStartRotation.copy(camera.quaternion)
+    startFov = camera.fov
     talkingTo = walker
+    conversationPosition.copy(walker.node.position)
+    conversationRotation.copy(walker.node.quaternion)
+    chooseHeading()
     openedAt = performance.now()
+    lastTap = openedAt
     controls.enabled = false
     grove.classList.add('courtyard-open')
+    dialogue.textContent = '안녕! 만나서 반가워.'
+    reactionStatus.textContent = reactions.next(walker.model, openedAt, true)
+  }
+
+  function clickResident(walker: Walker, event: PointerEvent) {
+    lastPointer = { x: event.clientX, y: event.clientY }
+    if (talkingTo !== walker) {
+      focus(walker, true)
+      return
+    }
+    if (fleeing) return
+    const time = performance.now()
+    if (time - lastTap < 300) {
+      window.clearTimeout(reactionTimer)
+      lastTap = -Infinity
+      fleeing = true
+      dialogue.textContent = '앗, 잡아 봐!'
+      reactionStatus.textContent = '도망치기'
+      const candidate = surfaceDirection(
+        walker.angle + runSide * 0.42,
+        walker.lat,
+      )
+      if (candidate.dot(pitDirection) > Math.cos(pit.width + 0.13))
+        runSide *= -1
+      reactions.flee(walker.angle, runSide, time)
+      runSide *= -1
+      return
+    }
+    lastTap = time
+    reactionTimer = window.setTimeout(() => {
+      lastTap = -Infinity
+      if (talkingTo === walker)
+        reactionStatus.textContent = reactions.next(
+          walker.model,
+          performance.now(),
+          false,
+        )
+    }, 300)
   }
 
   const conversation = document.querySelector<HTMLElement>('.conversation')!
   const dialogue = conversation.querySelector('p')!
+  const reactionStatus =
+    conversation.querySelector<HTMLElement>('.reaction-status')!
   const meetingButton = document.querySelector<HTMLButtonElement>('.meeting')!
   const pitLabel = document.querySelector<HTMLElement>('.pit-label')!
   let meeting = false
@@ -115,8 +201,14 @@ async function start() {
     if (!talkingTo) return
     const returnLabel = talkingTo.label
     talkingTo = undefined
-    portraitModel?.removeFromParent()
-    portraitModel = undefined
+    window.clearTimeout(reactionTimer)
+    reactions.clear()
+    fleeing = false
+    camera.position.copy(viewStart)
+    camera.up.set(0, 1, 0)
+    camera.fov = startFov
+    camera.updateProjectionMatrix()
+    controls.update()
     controls.enabled = true
     selected = null
     idleSince = performance.now()
@@ -168,9 +260,7 @@ async function start() {
     announcement.textContent = ''
     if (talk) {
       conversation.querySelector('strong')!.textContent = w.person.name
-      dialogue.textContent =
-        '안녕! 눈 내리는 숲별에 온 걸 환영해. 무슨 이야기를 할까?'
-      openCourtyard(w)
+      openConversation(w)
       conversation.hidden = false
       conversation.querySelector('button')!.focus({ preventScroll: true })
     }
@@ -222,15 +312,6 @@ async function start() {
   function resize() {
     const { clientWidth: w, clientHeight: h } = stage
     camera.aspect = w / h
-    const halfHeight = Math.max(1.76, 1.04 / camera.aspect)
-    const halfWidth = halfHeight * camera.aspect
-    Object.assign(courtyardCamera, {
-      left: -halfWidth,
-      right: halfWidth,
-      top: halfHeight,
-      bottom: -halfHeight,
-    })
-    courtyardCamera.updateProjectionMatrix()
     homeDistance = Math.max(14.8, 13.5 / camera.aspect)
     controls.maxDistance = Math.max(22, homeDistance * 1.25)
     camera.updateProjectionMatrix()
@@ -246,13 +327,13 @@ async function start() {
   const canvas = renderer.domElement
   function aim(e: PointerEvent) {
     const rect = canvas.getBoundingClientRect()
-    ray.setFromCamera(
-      new T.Vector2(
-        ((e.clientX - rect.left) / rect.width) * 2 - 1,
-        1 - ((e.clientY - rect.top) / rect.height) * 2,
-      ),
-      camera,
-    )
+    const x = ((e.clientX - rect.left) / rect.width) * 2 - 1
+    const y = 1 - ((e.clientY - rect.top) / rect.height) * 2
+    if (talkingTo) {
+      flatNear.set(x, y, -1).unproject(camera)
+      flatFar.set(x, y, 1).unproject(camera)
+      ray.set(flatNear, flatFar.sub(flatNear).normalize())
+    } else ray.setFromCamera(new T.Vector2(x, y), camera)
   }
   stage.addEventListener(
     'pointerdown',
@@ -267,7 +348,15 @@ async function start() {
           object = object.parent
         walker = walkers.find((w) => w.node === object)
       }
-      if (!walker) return
+      if (
+        !walker &&
+        talkingTo &&
+        lastPointer &&
+        performance.now() - lastTap < 300 &&
+        Math.hypot(e.clientX - lastPointer.x, e.clientY - lastPointer.y) < 24
+      )
+        walker = talkingTo
+      if (!walker || (talkingTo && walker !== talkingTo)) return
       e.stopImmediatePropagation()
       canvas.setPointerCapture(e.pointerId)
       controls.enabled = false
@@ -287,6 +376,10 @@ async function start() {
     if (!drag || drag.id !== e.pointerId) return
     if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5)
       return
+    if (talkingTo) {
+      drag.moved = true
+      return
+    }
     if (!drag.moved) {
       drag.moved = true
       selected = null
@@ -308,11 +401,15 @@ async function start() {
     if (!drag || e.pointerId !== drag.id) return
     const { walker, moved, angle, lat } = drag
     drag = null
-    controls.enabled = true
+    controls.enabled = !talkingTo
     idleSince = performance.now()
+    if (talkingTo) {
+      if (!moved && !cancelled) clickResident(walker, e)
+      return
+    }
     pitLabel.classList.remove('active')
     if (!moved) {
-      if (!cancelled) focus(walker, true)
+      if (!cancelled) clickResident(walker, e)
       return
     }
     const inPit =
@@ -371,17 +468,6 @@ async function start() {
   renderer.setAnimationLoop((time) => {
     const dt = Math.min(0.05, (time - last) / 1000)
     last = time
-    if (courtyard && portraitModel && talkingTo) {
-      if (!reducedMotion.matches) {
-        const opening = Math.min(1, (time - openedAt) / 420)
-        courtyardCamera.zoom = 1 - 0.14 * (1 - opening) ** 3
-        portraitModel.rotation.z = Math.sin(time * 0.002) * 0.016
-        snowfall.update(time, dt)
-      } else courtyardCamera.zoom = 1
-      courtyardCamera.updateProjectionMatrix()
-      renderer.render(courtyard, courtyardCamera)
-      return
-    }
     controls.autoRotate =
       !selected &&
       !drag &&
@@ -389,7 +475,9 @@ async function start() {
       time - idleSince > 3200 &&
       !document.querySelector('dialog')!.open
     for (const [index, w] of walkers.entries()) {
-      if (meeting) {
+      if (w === talkingTo) {
+        // Keep the conversation at the spot where the resident was clicked.
+      } else if (meeting) {
         const ring = 0.105 * Math.sqrt(index)
         const bearing = index * 2.39996
         const angle = plaza.angle + ring * Math.cos(bearing)
@@ -433,6 +521,14 @@ async function start() {
             Math.sign(limb.position.x) * Math.sin(time * 0.005 + w.lat) * 0.022
       }
       w.model.rotation.z = Math.sin(time * 0.0035 + w.lat) * 0.026
+      if (w === talkingTo) {
+        const escape = reactions.update(w.model, time, reducedMotion.matches)
+        if (!escape) w.model.rotateOnWorldAxis(localUp, heading)
+        if (escape) {
+          w.angle = escape.angle
+          if (escape.done) stopConversation(true)
+        }
+      }
     }
     if (
       meeting &&
@@ -445,13 +541,61 @@ async function start() {
     ) {
       announcement.textContent = '공터에 주민들이 모였어요.'
     }
-    if (selected) {
+    if (talkingTo) {
+      const opening = reducedMotion.matches
+        ? 1
+        : T.MathUtils.smoothstep(time - openedAt, 0, 660)
+      surfaceUp.copy(conversationPosition).normalize()
+      forward
+        .set(Math.sin(heading), 0, Math.cos(heading))
+        .applyQuaternion(conversationRotation)
+      viewTarget.copy(conversationPosition).addScaledVector(surfaceUp, 0.43)
+      cameraEnd
+        .copy(viewTarget)
+        .addScaledVector(forward, 3.15)
+        .addScaledVector(surfaceUp, 0.35)
+      surfaceMatrix.lookAt(cameraEnd, viewTarget, surfaceUp)
+      cameraEndRotation.setFromRotationMatrix(surfaceMatrix)
+      camera.position.lerpVectors(viewStart, cameraEnd, opening)
+      camera.quaternion.slerpQuaternions(
+        viewStartRotation,
+        cameraEndRotation,
+        opening,
+      )
+      camera.fov = T.MathUtils.lerp(
+        startFov,
+        Math.max(25, 16 / camera.aspect),
+        opening,
+      )
+      camera.updateProjectionMatrix()
+      // Match both projections at the resident's depth during the transition.
+      const distance = cameraEnd.distanceTo(viewTarget)
+      const halfHeight =
+        distance * Math.tan(T.MathUtils.degToRad(camera.fov / 2))
+      const halfWidth = halfHeight * camera.aspect
+      flatProjection.left = -halfWidth
+      flatProjection.right = halfWidth
+      flatProjection.top = halfHeight
+      flatProjection.bottom = -halfHeight
+      flatProjection.near = camera.near
+      flatProjection.far = camera.far
+      flatProjection.updateProjectionMatrix()
+      const matrix = camera.projectionMatrix.elements
+      for (let i = 0; i < 16; i++) {
+        matrix[i] = T.MathUtils.lerp(
+          matrix[i] / distance,
+          flatProjection.projectionMatrix.elements[i],
+          opening,
+        )
+      }
+      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+    } else if (selected) {
       point.copy(selected.node.position).normalize()
       const k = 1 - Math.exp(-dt * 2.3)
       controls.target.lerp(point.clone().multiplyScalar(2.1), k)
       camera.position.lerp(point.multiplyScalar(8.1), k)
     }
-    controls.update(dt)
+    if (!talkingTo) controls.update(dt)
     if (!reducedMotion.matches) snowfall.update(time, dt)
     renderer.render(scene, camera)
     point.copy(pitDirection).multiplyScalar(radius).project(camera)

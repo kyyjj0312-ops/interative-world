@@ -350,9 +350,6 @@ body {
 .courtyard-open .nameplate {
   visibility: hidden;
 }
-.courtyard-open canvas {
-  pointer-events: none;
-}
 .courtyard-open .conversation {
   bottom: max(3%, env(safe-area-inset-bottom));
   width: min(510px, 92%);
@@ -370,4 +367,10 @@ body {
 }
 .courtyard-open .conversation button {
   padding: 9px 13px;
+}
+
+.reaction-status {
+  color: #557364;
+  font-size: 12px;
+  margin-left: 8px;
 }
