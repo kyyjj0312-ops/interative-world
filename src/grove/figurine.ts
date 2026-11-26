@@ -233,22 +233,20 @@ export async function createFigurine(
     }
   }
   if (reference) {
-    // Sew a swatch from the source character's outfit onto the coat.
     const swatch = document.createElement('canvas')
-    swatch.width = swatch.height = 96
+    swatch.width = swatch.height = 128
     const ctx = swatch.getContext('2d')!
     ctx.fillStyle = cloth
-    ctx.fillRect(0, 0, 96, 96)
+    ctx.fillRect(0, 0, 128, 128)
+    const fit = 128 / Math.max(reference.width, reference.height)
+    const width = reference.width * fit,
+      height = reference.height * fit
     ctx.drawImage(
       reference,
-      reference.width * 0.33,
-      reference.height * 0.55,
-      reference.width * 0.34,
-      reference.height * 0.25,
-      0,
-      0,
-      96,
-      96,
+      (128 - width) / 2,
+      (128 - height) / 2,
+      width,
+      height,
     )
     const map = new THREE.CanvasTexture(swatch)
     map.colorSpace = THREE.SRGBColorSpace

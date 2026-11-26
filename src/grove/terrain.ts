@@ -1,7 +1,19 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
-const radius = 3
+export const radius = 3
+export const plaza = { angle: -0.54, lat: 0.26 }
+export const pit = { angle: 0.77, lat: -0.23, width: 0.15 }
+export function surfaceDirection(angle: number, lat: number) {
+  return new T.Vector3(
+    Math.cos(lat) * Math.sin(angle),
+    Math.sin(lat),
+    Math.cos(lat) * Math.cos(angle),
+  )
+}
+export const pitDirection = surfaceDirection(pit.angle, pit.lat)
+const pitEdge = Math.cos(pit.width)
+
 const rad = Math.PI / 180
 const leaf = ['#8c7165', '#9c8073', '#847066', '#a88c79', '#94766b']
 const snow = '#f2f6fa'
@@ -120,6 +132,20 @@ export function createTerrain(): T.Group {
       if (shore < width + 1.6) rgb = bank
       if (shore < width + 0.35) rgb = shallows
       if (shore < width - 0.7) rgb = ice
+      const pitDot =
+        Math.cos(lat * rad) *
+          Math.cos(pit.lat) *
+          Math.cos(lon * rad - pit.angle) +
+        Math.sin(lat * rad) * Math.sin(pit.lat)
+      const distanceToPlaza = Math.hypot(
+        delta(lon, plaza.angle / rad) * Math.cos(plaza.lat),
+        lat - plaza.lat / rad,
+      )
+      if (distanceToPlaza < 14) rgb = [207, 210, 219]
+      if (pitDot > pitEdge) {
+        const depth = Math.sqrt((pitDot - pitEdge) / (1 - pitEdge))
+        rgb = [121 - 64 * depth, 138 - 71 * depth, 154 - 67 * depth]
+      }
       const v =
         (random() - 0.5) * 6 +
         3 * Math.sin(lon * 0.1 + lat * 0.08) +
@@ -144,8 +170,18 @@ export function createTerrain(): T.Group {
   const tex = new T.CanvasTexture(canvas)
   tex.colorSpace = T.SRGBColorSpace
   tex.wrapS = T.RepeatWrapping
+  const globe = new T.SphereGeometry(radius, 192, 128)
+  const vertices = globe.attributes.position
+  const vertex = new T.Vector3()
+  for (let i = 0; i < vertices.count; i++) {
+    vertex.fromBufferAttribute(vertices, i).normalize()
+    const depth = T.MathUtils.smoothstep(vertex.dot(pitDirection), pitEdge, 1)
+    vertex.multiplyScalar(radius - 0.38 * depth)
+    vertices.setXYZ(i, vertex.x, vertex.y, vertex.z)
+  }
+  globe.computeVertexNormals()
   const ground = new T.Mesh(
-    new T.SphereGeometry(radius, 128, 80),
+    globe,
     new T.MeshStandardMaterial({ map: tex, roughness: 0.95 }),
   )
   ground.receiveShadow = true
@@ -361,6 +397,8 @@ export function createTerrain(): T.Group {
         [12, 46],
         [35, 23],
         [14, 1],
+        [plaza.angle / rad, plaza.lat / rad],
+        [pit.angle / rad, pit.lat / rad],
         [154, 35],
         [-119, -18],
       ].some(([a, b]) => Math.hypot(delta(a, lon) * cos, b - lat) < 23)
@@ -399,6 +437,9 @@ export function createTerrain(): T.Group {
     const lon = random() * 360 - 180,
       lat = Math.asin(random() * 2 - 1) / rad
     if (
+      surfaceDirection(lon * rad, lat * rad).dot(pitDirection) >
+        Math.cos(pit.width + 0.04) ||
+      Math.hypot(delta(lon, plaza.angle / rad), lat - plaza.lat / rad) < 15 ||
       Math.abs(delta(lon, river(lat))) * Math.cos(lat * rad) < 7 ||
       Math.abs(lat - road(lon)) < 4
     )

@@ -258,3 +258,85 @@ body {
     bottom: 6%;
   }
 }
+
+.dock-actions,
+.conversation div,
+.texture-editor > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.meeting,
+.conversation button,
+.texture-editor button {
+  border: 1px solid #879b89;
+  border-radius: 24px;
+  background: #fcfff4;
+  color: #365842;
+  padding: 9px 15px;
+}
+.meeting[aria-pressed='true'] {
+  background: #ddebdc;
+}
+.conversation {
+  position: absolute;
+  z-index: 2;
+  width: min(380px, 92%);
+  left: 50%;
+  bottom: 110px;
+  transform: translateX(-50%);
+  background: #fffdf4;
+  padding: 16px;
+  border: 1px solid #859987;
+  border-radius: 18px;
+  box-shadow: 0 12px 28px #26392c22;
+}
+.conversation p {
+  margin: 8px 0 14px;
+  line-height: 1.5;
+}
+.conversation button {
+  font-size: 12px;
+  padding: 7px 9px;
+}
+.pit-label {
+  position: absolute;
+  transform: translate(-50%, 15px);
+  pointer-events: none;
+  background: #263f4e;
+  color: white;
+  border-radius: 12px;
+  padding: 5px 9px;
+  font-size: 12px;
+}
+.pit-label.active {
+  background: #a34245;
+}
+.texture-editor {
+  background: #edf2ea;
+  border-radius: 12px;
+  padding: 10px;
+}
+.texture-editor canvas {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 140px;
+  margin: 8px auto;
+  cursor: crosshair;
+  touch-action: none;
+  background: #fffdf4;
+}
+.texture-editor label {
+  display: flex;
+  align-items: center;
+}
+.texture-editor input {
+  height: 30px;
+  padding: 2px;
+}
+.nameplate {
+  touch-action: none;
+}

@@ -1,8 +1,21 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { createTerrain } from './terrain'
+import {
+  createTerrain,
+  pit,
+  pitDirection,
+  plaza,
+  radius,
+  surfaceDirection,
+} from './terrain'
 import { createFigurine } from './figurine'
-import { setupEnrollment, residents, save, type Resident } from './enroll'
+import {
+  setupEnrollment,
+  residents,
+  save,
+  removeResident,
+  type Resident,
+} from './enroll'
 import { createSnowfall } from './snowfall'
 import './style.css'
 
@@ -10,8 +23,8 @@ document.title = '작은 숲별 · Little Grove'
 const leaf =
   '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M4 7c11-2 15 3 14 13C8 22 4 16 4 7Zm15 8C18 7 22 3 29 3c1 8-3 13-10 12Z"/><path d="M9 12q9 8 10 16m-3-9 8-10" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
 document.querySelector('#app')!.innerHTML =
-  `<main class="grove"><div class="stage"></div><header><a href="./">${leaf} Little Grove</a><button class="reset" title="처음 시점으로">⌖ <span>전체 보기</span></button></header><section class="identity"><small>WINTER IN LITTLE GROVE</small><h1>작은 숲별<span>.</span></h1><p>눈 내리는 크리스마스 마을</p></section><div class="census"><i></i> 주민 <b>0</b>명</div><div class="dock"><button class="join">${leaf} 입주하기 <span>＋</span></button><p>드래그로 회전 · 스크롤로 확대</p></div><div class="announcement" role="status"></div>
-<dialog><form><button type="button" class="close" aria-label="닫기">×</button><small>LITTLE GROVE</small><h2>숲별에 입주하기</h2><label>주민 이름<input required maxlength="16" name="name" placeholder="이름을 입력해 주세요"></label><label>캐릭터 이미지<img class="sample" hidden alt="선택한 캐릭터"><input type="file" accept="image/*" required></label><div class="capture"><video hidden muted playsinline></video><img class="portrait" hidden alt="촬영한 얼굴"><button type="button" class="shutter">카메라 켜고 촬영</button></div><p>얼굴을 중앙에 맞추면 5초 후 촬영해요. 사진과 주민은 이 브라우저에 저장돼요.</p><div role="status" aria-live="polite"></div><button class="complete" type="submit" disabled>입주 완료</button></form></dialog></main>`
+  `<main class="grove"><div class="stage"></div><header><a href="./">${leaf} Little Grove</a><button class="reset" title="처음 시점으로">⌖ <span>전체 보기</span></button></header><section class="identity"><small>WINTER IN LITTLE GROVE</small><h1>작은 숲별<span>.</span></h1><p>눈 내리는 크리스마스 마을</p></section><div class="census"><i></i> 주민 <b>0</b>명</div><div class="dock"><div class="dock-actions"><button class="meeting" aria-pressed="false">주민 회의</button><button class="join">${leaf} 입주하기 <span>＋</span></button></div><p>배경 드래그로 회전 · 주민 드래그로 이동</p></div><aside class="conversation" hidden aria-label="주민 대화"><strong></strong><p aria-live="polite"></p><div><button type="button" data-topic="snow">눈 이야기</button><button type="button" data-topic="christmas">크리스마스 이야기</button><button type="button" data-topic="close">대화 끝내기</button></div></aside><div class="pit-label" hidden>방출 구덩이</div><div class="announcement" role="status"></div>
+<dialog><form><button type="button" class="close" aria-label="닫기">×</button><small>LITTLE GROVE</small><h2>숲별에 입주하기</h2><label>주민 이름<input required maxlength="16" name="name" placeholder="이름을 입력해 주세요"></label><label>캐릭터 이미지<input type="file" accept="image/*" required></label><div class="texture-editor" hidden><p>이미지 위를 문질러 색을 입혀 보세요.</p><canvas aria-label="캐릭터 텍스처 편집"></canvas><div><label>붓 색 <input type="color" value="#bd555d"></label><button type="button">원본으로</button></div></div><div class="capture"><video hidden muted playsinline></video><img class="portrait" hidden alt="촬영한 얼굴"><button type="button" class="shutter">카메라 켜고 촬영</button></div><p>얼굴을 중앙에 맞추면 5초 후 촬영해요. 사진과 주민은 이 브라우저에 저장돼요.</p><div role="status" aria-live="polite"></div><button class="complete" type="submit" disabled>입주 완료</button></form></dialog></main>`
 const stage = document.querySelector<HTMLDivElement>('.stage')!
 const announcement = document.querySelector<HTMLElement>('.announcement')!
 async function start() {
@@ -45,6 +58,7 @@ async function start() {
   sun.shadow.normalBias = 0.014
   scene.add(sun)
   type Walker = {
+    person: Resident
     model: T.Group
     label: HTMLButtonElement
     angle: number
@@ -52,6 +66,50 @@ async function start() {
     node: T.Group
   }
   const walkers: Walker[] = []
+  const conversation = document.querySelector<HTMLElement>('.conversation')!
+  const dialogue = conversation.querySelector('p')!
+  const meetingButton = document.querySelector<HTMLButtonElement>('.meeting')!
+  const pitLabel = document.querySelector<HTMLElement>('.pit-label')!
+  let meeting = false
+  let drag: {
+    walker: Walker
+    id: number
+    x: number
+    y: number
+    angle: number
+    lat: number
+    moved: boolean
+  } | null = null
+  let releasing = false
+  function stopConversation() {
+    conversation.hidden = true
+  }
+  conversation.addEventListener('click', (event) => {
+    const topic = (event.target as HTMLElement).dataset.topic
+    if (topic === 'close') stopConversation()
+    if (topic === 'snow')
+      dialogue.textContent =
+        '눈이 그치면 공터에 새 발자국을 남기고 싶어. 같이 걸을래?'
+    if (topic === 'christmas')
+      dialogue.textContent =
+        '트리에 별을 달았어. 오늘 저녁엔 다 같이 불빛을 보러 가자!'
+  })
+  function setMeeting(active: boolean) {
+    meeting = active
+    meetingButton.setAttribute('aria-pressed', String(active))
+    meetingButton.textContent = active ? '회의 마치기' : '주민 회의'
+  }
+  meetingButton.onclick = () => {
+    if (meeting) {
+      announcement.textContent = ''
+      setMeeting(false)
+      return
+    }
+    reset()
+    setMeeting(true)
+    idleSince = performance.now()
+    announcement.textContent = '주민들이 공터로 모이고 있어요.'
+  }
   let selected: Walker | null = null,
     idleSince = 0,
     homeDistance = 13,
@@ -61,12 +119,20 @@ async function start() {
     basis = new T.Matrix4(),
     normal = new T.Vector3(),
     point = new T.Vector3()
-  function focus(w: Walker) {
+  function focus(w: Walker, talk = false) {
     selected = w
     idleSince = performance.now()
     controls.autoRotate = false
+    announcement.textContent = ''
+    if (talk) {
+      conversation.querySelector('strong')!.textContent = w.person.name
+      dialogue.textContent =
+        '안녕! 눈 내리는 숲별에 온 걸 환영해. 무슨 이야기를 할까?'
+      conversation.hidden = false
+    }
   }
   controls.addEventListener('start', () => {
+    stopConversation()
     selected = null
     idleSince = performance.now()
     controls.autoRotate = false
@@ -83,20 +149,26 @@ async function start() {
     label.textContent = p.name
     stage.append(label)
     const w = {
+      person: p,
       model,
       node,
       label,
-      angle: persist
-        ? Math.atan2(camera.position.x, camera.position.z)
-        : walkers.length * 1.7,
-      lat: 0.19 + 0.17 * Math.sin(walkers.length * 2),
+      angle:
+        p.angle ??
+        (persist
+          ? Math.atan2(camera.position.x, camera.position.z)
+          : walkers.length * 1.7),
+      lat: p.lat ?? 0.19 + 0.17 * Math.sin(walkers.length * 2),
     }
     walkers.push(w)
-    label.onclick = () => focus(w)
+    label.onclick = (event) => {
+      if (event.detail === 0) focus(w, true)
+    }
     document.querySelector('.census b')!.textContent = String(walkers.length)
     if (persist) focus(w)
   }
   function reset() {
+    stopConversation()
     selected = null
     controls.target.set(0, 0, 0)
     camera.position.set(0, homeDistance * 0.12, homeDistance)
@@ -115,15 +187,12 @@ async function start() {
   new ResizeObserver(resize).observe(stage)
   resize()
   const ray = new T.Raycaster()
-  let downX = 0,
-    downY = 0
-  renderer.domElement.addEventListener('pointerdown', (e) => {
-    downX = e.clientX
-    downY = e.clientY
-  })
-  renderer.domElement.addEventListener('click', (e) => {
-    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 5) return
-    const rect = renderer.domElement.getBoundingClientRect()
+  const globe = new T.Sphere(new T.Vector3(), radius)
+  const plazaDirection = surfaceDirection(plaza.angle, plaza.lat)
+  const drop = new T.Vector3()
+  const canvas = renderer.domElement
+  function aim(e: PointerEvent) {
+    const rect = canvas.getBoundingClientRect()
     ray.setFromCamera(
       new T.Vector2(
         ((e.clientX - rect.left) / rect.width) * 2 - 1,
@@ -131,19 +200,119 @@ async function start() {
       ),
       camera,
     )
-    const hit = ray.intersectObjects(world.children, true)[0]
-    if (hit) {
-      let obj: T.Object3D | null = hit.object
-      while (obj) {
-        const w = walkers.find((w) => w.node === obj)
-        if (w) {
-          focus(w)
-          break
-        }
-        obj = obj.parent
+  }
+  stage.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.button !== 0 || drag || releasing) return
+      let walker = walkers.find((w) => w.label === e.target)
+      if (!walker && e.target === canvas) {
+        aim(e)
+        const hit = ray.intersectObjects(world.children, true)[0]
+        let object: T.Object3D | null | undefined = hit?.object
+        while (object && !walkers.some((w) => w.node === object))
+          object = object.parent
+        walker = walkers.find((w) => w.node === object)
       }
+      if (!walker) return
+      e.stopImmediatePropagation()
+      canvas.setPointerCapture(e.pointerId)
+      controls.enabled = false
+      drag = {
+        walker,
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        angle: walker.angle,
+        lat: walker.lat,
+        moved: false,
+      }
+    },
+    true,
+  )
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drag || drag.id !== e.pointerId) return
+    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5)
+      return
+    if (!drag.moved) {
+      drag.moved = true
+      selected = null
+      stopConversation()
+      setMeeting(false)
+    }
+    aim(e)
+    if (ray.ray.intersectSphere(globe, drop)) {
+      drop.normalize()
+      drag.walker.angle = Math.atan2(drop.x, drop.z)
+      drag.walker.lat = Math.asin(drop.y)
+      pitLabel.classList.toggle(
+        'active',
+        drop.dot(pitDirection) > Math.cos(pit.width),
+      )
     }
   })
+  async function finishDrag(e: PointerEvent, cancelled: boolean) {
+    if (!drag || e.pointerId !== drag.id) return
+    const { walker, moved, angle, lat } = drag
+    drag = null
+    controls.enabled = true
+    idleSince = performance.now()
+    pitLabel.classList.remove('active')
+    if (!moved) {
+      if (!cancelled) focus(walker, true)
+      return
+    }
+    const inPit =
+      surfaceDirection(walker.angle, walker.lat).dot(pitDirection) >
+      Math.cos(pit.width)
+    function restore() {
+      walker.angle = angle
+      walker.lat = lat
+    }
+    if (cancelled || (inPit && walker.person.id === 'guide')) {
+      restore()
+      if (!cancelled)
+        announcement.textContent = '도토리는 마을 안내 주민이에요.'
+      return
+    }
+    releasing = true
+    try {
+      if (inPit) {
+        if (
+          !window.confirm(
+            `${walker.person.name} 주민을 방출할까요? 저장된 주민도 삭제돼요.`,
+          )
+        ) {
+          restore()
+          return
+        }
+        await removeResident(walker.person.id)
+        world.remove(walker.node)
+        walker.label.remove()
+        walkers.splice(walkers.indexOf(walker), 1)
+        document.querySelector('.census b')!.textContent = String(
+          walkers.length,
+        )
+        announcement.textContent = `${walker.person.name} 주민을 방출했어요.`
+      } else if (walker.person.id !== 'guide') {
+        const person = {
+          ...walker.person,
+          angle: walker.angle,
+          lat: walker.lat,
+        }
+        await save(person)
+        walker.person = person
+      }
+    } catch {
+      restore()
+      announcement.textContent =
+        '변경을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'
+    } finally {
+      releasing = false
+    }
+  }
+  canvas.addEventListener('pointerup', (e) => void finishDrag(e, false))
+  canvas.addEventListener('lostpointercapture', (e) => void finishDrag(e, true))
   const open = setupEnrollment((p) => add(p, true))
   document.querySelector<HTMLButtonElement>('.join')!.onclick = open
   renderer.setAnimationLoop((time) => {
@@ -151,23 +320,48 @@ async function start() {
     last = time
     controls.autoRotate =
       !selected &&
+      !drag &&
+      !meeting &&
       time - idleSince > 3200 &&
       !document.querySelector('dialog')!.open
-    for (const w of walkers) {
-      w.angle += dt * 0.017
-      const lat = w.lat + 0.07 * Math.sin(w.angle * 3)
+    for (const [index, w] of walkers.entries()) {
+      if (meeting) {
+        const ring = 0.105 * Math.sqrt(index)
+        const bearing = index * 2.39996
+        const angle = plaza.angle + ring * Math.cos(bearing)
+        const lat = plaza.lat + ring * Math.sin(bearing)
+        const angularStep = Math.atan2(
+          Math.sin(angle - w.angle),
+          Math.cos(angle - w.angle),
+        )
+        const step = 1 - Math.exp(-dt * 1.5)
+        w.angle += angularStep * step
+        w.lat += (lat - w.lat) * step
+      } else if (drag?.walker !== w && !releasing) {
+        const next = w.angle + dt * 0.017
+        if (
+          surfaceDirection(next, w.lat).dot(pitDirection) >
+          Math.cos(pit.width + 0.04)
+        )
+          w.lat += dt * 0.09
+        w.angle = next
+      }
+      const lat = w.lat
       normal.set(
         Math.cos(lat) * Math.sin(w.angle),
         Math.sin(lat),
         Math.cos(lat) * Math.cos(w.angle),
       )
-      w.node.position.copy(normal).multiplyScalar(3.015)
+      w.node.position
+        .copy(normal)
+        .multiplyScalar(drag?.walker === w && drag.moved ? 3.17 : 3.015)
       east.set(Math.cos(w.angle), 0, -Math.sin(w.angle))
       tangent.crossVectors(east, normal)
       w.node.quaternion.setFromRotationMatrix(
         basis.makeBasis(east, normal, tangent),
       )
-      w.model.rotation.y = 0.9 + Math.sin(w.angle) * 0.25
+      w.model.rotation.y =
+        selected === w ? 0.08 : 0.9 + Math.sin(w.angle) * 0.25
       for (const limb of w.model.children) {
         if (limb.name === 'boot' || limb.name === 'leg')
           limb.position.z =
@@ -175,6 +369,17 @@ async function start() {
             Math.sign(limb.position.x) * Math.sin(time * 0.005 + w.lat) * 0.022
       }
       w.model.rotation.z = Math.sin(time * 0.0035 + w.lat) * 0.026
+    }
+    if (
+      meeting &&
+      announcement.textContent === '주민들이 공터로 모이고 있어요.' &&
+      walkers.every(
+        (w) =>
+          surfaceDirection(w.angle, w.lat).dot(plazaDirection) >
+          Math.cos(0.23 + 0.105 * Math.sqrt(walkers.length)),
+      )
+    ) {
+      announcement.textContent = '공터에 주민들이 모였어요.'
     }
     if (selected) {
       point.copy(selected.node.position).normalize()
@@ -185,6 +390,10 @@ async function start() {
     controls.update(dt)
     if (!reducedMotion.matches) snowfall.update(time, dt)
     renderer.render(scene, camera)
+    point.copy(pitDirection).multiplyScalar(radius).project(camera)
+    pitLabel.hidden = !drag?.moved || pitDirection.dot(camera.position) < radius
+    pitLabel.style.left = (point.x * 0.5 + 0.5) * 100 + '%'
+    pitLabel.style.top = (0.5 - point.y * 0.5) * 100 + '%'
     for (const w of walkers) {
       normal.copy(w.node.position).normalize()
       point.copy(normal).multiplyScalar(3.81)
