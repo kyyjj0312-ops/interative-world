@@ -28,7 +28,6 @@ export class Paper {
         const rest = new T.Vector3()
         this.nodes.push({
           rest,
-          folded: new T.Vector3(),
           pos: rest.clone(),
           old: rest.clone(),
           x,
@@ -147,21 +146,22 @@ export class Paper {
       const u = T.MathUtils.lerp(left, right, node.u)
       const across = 2 * node.u - 1
       const center = 1 - Math.abs(across)
-      const cheek = 0.14 * Math.sin(Math.PI * v) * Math.sin(Math.PI * node.u)
+      const cheek = 0.2 * Math.sin(Math.PI * v) * Math.sin(Math.PI * node.u)
       const bridge =
-        0.31 *
-        Math.max(0, 1 - 5 * Math.abs(u - nose.x)) *
-        Math.max(0, 1 - 5 * Math.abs(v - nose.y))
+        0.58 *
+        Math.max(0, 1 - 5.2 * Math.abs(u - nose.x)) *
+        Math.max(0, 1 - 5.3 * Math.abs(v - nose.y))
+      // Leave the eyes and lips readable while the forehead and jaw form sharper folds.
+      const panelDepth = v < 0.32 || v > 0.75 ? 0.17 : 0.095
       const ridge =
         Math.sin(2.4 * node.x + 1.45 * node.y) *
-        (0.05 + Math.abs(across) * 0.075)
+        (panelDepth + Math.abs(across) * 0.085)
       const relief =
-        0.18 * center - 0.18 * Math.abs(across) + cheek + bridge + ridge
-      node.rest.set((u - 0.5) * width, (0.5 - v) * height, relief * 0.44)
-      const tuck = 0.97 - 0.14 * Math.abs(across)
-      node.folded.set(
-        node.rest.x * tuck,
-        node.rest.y * 0.95 + 0.036 * Math.sin(node.x * 1.17 + node.y * 0.73),
+        0.23 * center - 0.24 * Math.abs(across) + cheek + bridge + ridge
+      const tuck = 0.98 - 0.11 * Math.abs(across)
+      node.rest.set(
+        (u - 0.5) * width * tuck,
+        (0.5 - v) * height + 0.032 * Math.sin(node.x * 1.17 + node.y * 0.73),
         relief,
       )
       uv.setXY(index, u, 1 - v)
@@ -187,8 +187,6 @@ export class Paper {
     this.elapsed = 0
     this.grab = null
     this.press = null
-    this.fold = null
-    this.pose = 'flat'
     this.activeUntil = 0
     for (const n of this.nodes) {
       n.pos.copy(n.rest)
@@ -200,11 +198,7 @@ export class Paper {
   }
 
   squeeze(time) {
-    if (this.press || this.fold || this.grab) return
-    if (this.pose === 'flat') {
-      this.fold = { time, starts: this.nodes.map(({ pos }) => pos.clone()) }
-      return 'fold'
-    }
+    if (this.press || this.grab) return false
     this.press = {
       time,
       starts: this.gripIndices.map(({ pos }) => pos.clone()),
@@ -216,12 +210,11 @@ export class Paper {
       n.old.z -=
         0.018 * Math.sin(n.x * 1.8 + this.press.phase) * Math.cos(n.y * 0.67)
     }
-    this.pose = 'crumpling'
-    return 'crumple'
+    return true
   }
 
   begin(face, point, time) {
-    if (this.press || this.fold) return false
+    if (this.press) return false
     const patch = [face.a, face.b, face.c].map((i) => this.nodes[i])
     this.grab = {
       patch,
@@ -291,10 +284,7 @@ export class Paper {
 
   step(time) {
     const pressAge = this.press ? (time - this.press.time) / 1000 : 0
-    if (pressAge > 1.42) {
-      this.press = null
-      this.pose = 'crumpled'
-    }
+    if (pressAge > 1.42) this.press = null
     const squeeze = this.press ? T.MathUtils.smoothstep(pressAge, 0, 1.02) : 0
     const pressure = this.press
       ? 1 - T.MathUtils.smoothstep(pressAge, 1.26, 1.42)
@@ -356,25 +346,6 @@ export class Paper {
   }
 
   update(time, dt) {
-    if (this.fold) {
-      const t = T.MathUtils.smoothstep(time - this.fold.time, 0, 730)
-      this.nodes.forEach((node, index) => {
-        const delay =
-          (Math.abs(node.x - (columns - 1) / 2) / columns + node.y / rows) *
-          0.27
-        const progress = T.MathUtils.smoothstep(t, delay, 0.78 + delay * 0.65)
-        node.pos.lerpVectors(this.fold.starts[index], node.folded, progress)
-        node.old.copy(node.pos)
-      })
-      if (t === 1) {
-        for (const link of [...this.edges, ...this.hinges])
-          link.length = link.left.distanceTo(link.right)
-        this.fold = null
-        this.pose = 'folded'
-      }
-      this.sync()
-      return
-    }
     if (!this.grab && !this.press && time > this.activeUntil) return
     this.elapsed = Math.min(this.elapsed + dt, stepTime * 4)
     while (this.elapsed >= stepTime) {

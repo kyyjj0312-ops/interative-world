@@ -126,7 +126,7 @@ function start() {
   const paper = new Paper()
   paper.setPortrait(samplePrint())
   scene.add(paper.mesh)
-  paper.mesh.rotation.z = -0.105
+  paper.mesh.rotation.set(-0.055, -0.22, -0.04)
   const back = new T.Mesh(
     new T.PlaneGeometry(38, 38),
     new T.ShadowMaterial({ opacity: 0.43 }),
@@ -217,18 +217,16 @@ function start() {
     pointerId = null
     if (paper.grab) paper.release(performance.now())
     message.textContent =
-      '접힌 종이를 다시 잡거나, 다시 펴기를 눌러 처음으로 돌아가세요.'
+      '접힌 종이를 다시 잡거나, 처음 모양을 눌러 되돌려 보세요.'
   })
 
   squeeze.onclick = () => {
-    const action = paper.squeeze(performance.now())
-    if (action === 'fold')
-      message.textContent = '삼각 면을 따라 사진을 접고 있어요.'
-    if (action === 'crumple')
+    if (paper.squeeze(performance.now()))
       message.textContent = '가장자리를 안쪽으로 눌러 종이를 구기는 중이에요.'
   }
   reset.onclick = () => {
     paper.reset()
+    wasPressing = false
     message.textContent = '얼굴 종이를 처음 모양으로 되돌렸어요.'
   }
 
@@ -283,13 +281,13 @@ function start() {
         return
       }
       paper.setPortrait(portrait)
-      paper.mesh.rotation.z = 0
+      paper.mesh.rotation.set(-0.055, -0.18, 0)
       printedAt = performance.now()
       dialog.close()
       cameraButton.firstChild.textContent = '다시 촬영하기 '
       $('#mode').textContent = '촬영한 얼굴'
       message.textContent =
-        '얼굴 윤곽만 종이로 만들었어요. 드래그하거나 접기를 눌러 보세요.'
+        '접힌 종이 얼굴이 완성됐어요. 드래그하거나 구기기를 눌러 보세요.'
     } catch (error) {
       console.error(error)
       if (attempt === cameraAttempt)
@@ -308,15 +306,9 @@ function start() {
     last = time
     const intro = T.MathUtils.smoothstep(time - printedAt, 0, 420)
     paper.mesh.position.z = reducedMotion.matches ? 0 : -0.38 * (1 - intro)
-    const pressing = Boolean(paper.press || paper.fold)
+    const pressing = Boolean(paper.press)
     squeeze.disabled = pressing
-    const label = paper.pose === 'flat' ? '접기 ' : '구기기 '
-    if (squeeze.firstChild.textContent !== label)
-      squeeze.firstChild.textContent = label
-    if (wasPressing && !pressing && paper.pose === 'folded')
-      message.textContent =
-        '접힌 사진을 드래그하거나 구기기를 눌러 더 작게 구겨 보세요.'
-    if (wasPressing && !pressing && paper.pose === 'crumpled')
+    if (wasPressing && !pressing)
       message.textContent = '구겨진 종이를 잡고 주름을 더 만들어 보세요.'
     wasPressing = pressing
     renderer.render(scene, camera)
