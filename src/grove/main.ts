@@ -66,6 +66,35 @@ async function start() {
     node: T.Group
   }
   const walkers: Walker[] = []
+  const grove = document.querySelector<HTMLElement>('.grove')!
+  const courtyardCamera = new T.OrthographicCamera(-2, 2, 2, -2, 0.1, 50)
+  courtyardCamera.position.set(0, 2.25, 8)
+  courtyardCamera.lookAt(0, 0.86, 0)
+  let courtyard: T.Scene | undefined
+  let portraitModel: T.Group | undefined
+  let talkingTo: Walker | undefined
+  let openedAt = 0
+
+  function openCourtyard(walker: Walker) {
+    if (!courtyard) {
+      courtyard = new T.Scene()
+      courtyard.fog = new T.Fog('#ccdfed', 8, 20)
+      courtyard.add(createTerrain(true), snowfall.points.clone())
+      courtyard.add(new T.HemisphereLight(0xeaf6ff, 0xc1d4e5, 2.05))
+      courtyard.add(sun.clone())
+    }
+    portraitModel?.removeFromParent()
+    portraitModel = walker.model.clone(true)
+    portraitModel.position.set(0, 0, 0.24)
+    portraitModel.rotation.set(0, 0, 0)
+    portraitModel.scale.setScalar(1.52)
+    courtyard.add(portraitModel)
+    talkingTo = walker
+    openedAt = performance.now()
+    controls.enabled = false
+    grove.classList.add('courtyard-open')
+  }
+
   const conversation = document.querySelector<HTMLElement>('.conversation')!
   const dialogue = conversation.querySelector('p')!
   const meetingButton = document.querySelector<HTMLButtonElement>('.meeting')!
@@ -81,12 +110,25 @@ async function start() {
     moved: boolean
   } | null = null
   let releasing = false
-  function stopConversation() {
+  function stopConversation(restoreFocus = false) {
     conversation.hidden = true
+    if (!talkingTo) return
+    const returnLabel = talkingTo.label
+    talkingTo = undefined
+    portraitModel?.removeFromParent()
+    portraitModel = undefined
+    controls.enabled = true
+    selected = null
+    idleSince = performance.now()
+    grove.classList.remove('courtyard-open')
+    if (restoreFocus) returnLabel.focus({ preventScroll: true })
   }
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && talkingTo) stopConversation(true)
+  })
   conversation.addEventListener('click', (event) => {
     const topic = (event.target as HTMLElement).dataset.topic
-    if (topic === 'close') stopConversation()
+    if (topic === 'close') stopConversation(true)
     if (topic === 'snow')
       dialogue.textContent =
         '눈이 그치면 공터에 새 발자국을 남기고 싶어. 같이 걸을래?'
@@ -128,7 +170,9 @@ async function start() {
       conversation.querySelector('strong')!.textContent = w.person.name
       dialogue.textContent =
         '안녕! 눈 내리는 숲별에 온 걸 환영해. 무슨 이야기를 할까?'
+      openCourtyard(w)
       conversation.hidden = false
+      conversation.querySelector('button')!.focus({ preventScroll: true })
     }
   }
   controls.addEventListener('start', () => {
@@ -178,11 +222,20 @@ async function start() {
   function resize() {
     const { clientWidth: w, clientHeight: h } = stage
     camera.aspect = w / h
+    const halfHeight = Math.max(1.76, 1.04 / camera.aspect)
+    const halfWidth = halfHeight * camera.aspect
+    Object.assign(courtyardCamera, {
+      left: -halfWidth,
+      right: halfWidth,
+      top: halfHeight,
+      bottom: -halfHeight,
+    })
+    courtyardCamera.updateProjectionMatrix()
     homeDistance = Math.max(14.8, 13.5 / camera.aspect)
     controls.maxDistance = Math.max(22, homeDistance * 1.25)
     camera.updateProjectionMatrix()
     renderer.setSize(w, h)
-    reset()
+    if (!talkingTo) reset()
   }
   new ResizeObserver(resize).observe(stage)
   resize()
@@ -318,6 +371,17 @@ async function start() {
   renderer.setAnimationLoop((time) => {
     const dt = Math.min(0.05, (time - last) / 1000)
     last = time
+    if (courtyard && portraitModel && talkingTo) {
+      if (!reducedMotion.matches) {
+        const opening = Math.min(1, (time - openedAt) / 420)
+        courtyardCamera.zoom = 1 - 0.14 * (1 - opening) ** 3
+        portraitModel.rotation.z = Math.sin(time * 0.002) * 0.016
+        snowfall.update(time, dt)
+      } else courtyardCamera.zoom = 1
+      courtyardCamera.updateProjectionMatrix()
+      renderer.render(courtyard, courtyardCamera)
+      return
+    }
     controls.autoRotate =
       !selected &&
       !drag &&

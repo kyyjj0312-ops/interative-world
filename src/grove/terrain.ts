@@ -23,7 +23,7 @@ const river = (lat: number) =>
 const road = (lon: number) => 16 + 10 * Math.sin((lon - 5) * 2 * rad)
 const delta = (a: number, b: number) => ((a - b + 540) % 360) - 180
 
-export function createTerrain(): T.Group {
+export function createTerrain(courtyard = false): T.Group {
   const world = new T.Group()
   let seed = 7654321
   const random = () =>
@@ -102,6 +102,94 @@ export function createTerrain(): T.Group {
     g.rotateY(turn)
     world.add(g)
     return g
+  }
+
+  if (courtyard) {
+    const house = new T.Group()
+    house.position.set(0, 0, -1.2)
+    house.scale.setScalar(1.65)
+    world.add(house)
+    cottage(house, '#bd674d')
+
+    const snowGround = cylinder(world, snow, 0, -0.18, 0, 15, 15, 0.36, 64)
+    for (const [x, z, scale] of [
+      [-2.6, 0.35, 1.25],
+      [2.5, 0.3, 1.3],
+      [-1.8, -1.8, 0.8],
+      [1.9, -2.7, 1],
+      [-3.4, -2.4, 0.85],
+      [3.1, -2.3, 0.85],
+    ]) {
+      const tree = new T.Group()
+      tree.position.set(x, 0, z)
+      tree.scale.setScalar(scale)
+      world.add(tree)
+      cylinder(tree, '#937154', 0, 0.49, 0, 0.14, 0.2, 0.98)
+      for (const [side, height, depth] of [
+        [-0.25, 1.27, 0],
+        [0.25, 1.35, 0.07],
+        [0, 1.68, -0.03],
+      ]) {
+        oval(tree, '#79aaa1', side, height, depth, 0.44, 0.43, 0.38)
+        oval(tree, snow, side, height + 0.26, depth, 0.42, 0.24, 0.37)
+        oval(
+          tree,
+          '#df914e',
+          side,
+          height - 0.08,
+          depth + 0.36,
+          0.085,
+          0.095,
+          0.083,
+        )
+      }
+    }
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 8; i++) {
+        const x = side * (0.88 + random() * 0.85)
+        const z = -0.1 + random() * 0.82
+        const h = 0.12 + random() * 0.15
+        cylinder(world, '#62836f', x, h / 2, z, 0.02, 0.024, h)
+        oval(
+          world,
+          ['#dc775f', '#d9a454', '#a6a5c5'][i % 3],
+          x,
+          h,
+          z,
+          0.075,
+          0.043,
+          0.067,
+        )
+        oval(world, '#845850', x, h + 0.027, z + 0.026, 0.029, 0.021, 0.022)
+      }
+    }
+    for (const x of [-0.32, 0.2, -0.18, 0.12]) {
+      const z = 0.8 + random() * 1.1
+      oval(world, '#dae5e9', x, 0.015, z, 0.17, 0.022, 0.1)
+    }
+    for (const [x, z, width] of [
+      [-1.06, 1.25, 0.23],
+      [1.9, 0.95, 0.14],
+    ]) {
+      oval(world, '#a8b9b4', x, 0.075, z, width, width * 0.6, width * 0.8)
+      oval(
+        world,
+        snow,
+        x,
+        0.14,
+        z - 0.02,
+        width * 0.84,
+        width * 0.38,
+        width * 0.63,
+      )
+    }
+    world.traverse((object) => {
+      if (object instanceof T.Mesh) {
+        object.castShadow = object !== snowGround
+        object.receiveShadow = true
+      }
+    })
+    return world
   }
 
   // Paint paths, ice and snow on one continuous sphere.
@@ -186,14 +274,7 @@ export function createTerrain(): T.Group {
   )
   ground.receiveShadow = true
 
-  function cottage(
-    lon: number,
-    lat: number,
-    size: number,
-    turn: number,
-    roof: string,
-  ) {
-    const p = patch(lon, lat, size, turn)
+  function cottage(p: T.Group, roof: string) {
     box(p, '#b9a486', 0, 0.07, 0, 1.03, 0.16, 0.81)
     box(p, '#f7dfae', 0, 0.43, 0, 0.94, 0.72, 0.74)
     const gable = new T.Shape()
@@ -243,9 +324,9 @@ export function createTerrain(): T.Group {
     box(p, '#b4896f', 0.29, 1.15, -0.17, 0.145, 0.52, 0.15)
     box(p, snow, 0.29, 1.43, -0.17, 0.19, 0.075, 0.19)
   }
-  cottage(12, 46, 0.91, -0.14, '#c8754e')
-  cottage(154, 35, 0.74, 0.24, '#7f9d9b')
-  cottage(-119, -18, 0.72, -0.22, '#c38369')
+  cottage(patch(12, 46, 0.91, -0.14), '#c8754e')
+  cottage(patch(154, 35, 0.74, 0.24), '#7f9d9b')
+  cottage(patch(-119, -18, 0.72, -0.22), '#c38369')
 
   function tree(
     lon: number,

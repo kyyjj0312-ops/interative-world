@@ -340,3 +340,34 @@ body {
 .nameplate {
   touch-action: none;
 }
+
+.grove.courtyard-open {
+  background: linear-gradient(#81b5e7, #d0e5f3 65%, #eef4f7);
+}
+.courtyard-open .identity,
+.courtyard-open .census,
+.courtyard-open .dock,
+.courtyard-open .nameplate {
+  visibility: hidden;
+}
+.courtyard-open canvas {
+  pointer-events: none;
+}
+.courtyard-open .conversation {
+  bottom: max(3%, env(safe-area-inset-bottom));
+  width: min(510px, 92%);
+  padding: 20px 24px;
+  background: #fffcf1f5;
+  border-color: #c2d4c9;
+  box-shadow: 0 12px 34px #223f4930;
+}
+.courtyard-open .conversation strong {
+  color: #355b47;
+}
+.courtyard-open .conversation div {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.courtyard-open .conversation button {
+  padding: 9px 13px;
+}
