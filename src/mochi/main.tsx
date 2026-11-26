@@ -45,7 +45,7 @@ function MochiApp() {
     <canvas ref={canvas} id="mochi-canvas" tabIndex={0} role="application"
       aria-label="청포도 요거트 모찌 만들기. 청포도를 클릭하고, 누른 채 표면을 문질러 요거트를 바릅니다. 반죽 네 가장자리를 안쪽으로 드래그해 감쌉니다. 완성 후 한 번 클릭하면 튀고, 두 번째 클릭하면 단면이 열립니다. 자동 만들기 버튼으로 모든 과정을 체험할 수도 있습니다."
       aria-describedby="mochi-instruction" />
-    {!state.ready && <img className="mochi-loading-grape" src="/mochi/grape-character.png" alt="작은 검정 눈과 두툼한 초록 입술을 가진 청포도 캐릭터" />}
+    {!state.ready && <img className="mochi-loading-grape" src={`${import.meta.env.BASE_URL}mochi/grape-character.png`} alt="작은 검정 눈과 두툼한 초록 입술을 가진 청포도 캐릭터" />}
     <header className="mochi-header">
       <a className="mochi-brand" href="./" aria-label="워크숍으로 돌아가기"><strong>한정선</strong><span>HAN JEONG SEON</span></a>
       <span className="mochi-edition">A SMALL MOMENT OF SWEETNESS.<br /><b>INTERACTIVE DESSERT ATELIER / 004</b></span>

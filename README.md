@@ -135,7 +135,7 @@ vite.config.ts   공용 3D 코어·렌더러 모듈 분리
 
 ## 실행
 
-의존성이 없는 환경에서는 먼저 `npm install`을 실행하세요.
+Node.js 24를 권장합니다(자동 배포에서도 같은 버전을 사용합니다). 의존성이 없는 환경에서는 먼저 `npm ci`를 실행하세요.
 
 ```sh
 npm run dev      # 개발 서버 실행
@@ -144,6 +144,22 @@ npm run preview  # 빌드 결과 미리 보기 서버 실행
 ```
 
 빌드 결과는 `dist/`에 생성됩니다. `templates/`는 보관용 폴더이며 자동으로 빌드되지 않습니다.
+
+## GitHub Pages 배포
+
+현재 원격 저장소 `kyyjj0312-ops/interative-world`에 맞춰 `vite.config.ts`의 `base`를 `/interative-world/`로 설정했습니다. 배포 주소는 https://kyyjj0312-ops.github.io/interative-world/ 입니다. 로컬에서도 개발 서버는 `http://localhost:5173/interative-world/`, 빌드 미리 보기는 `http://localhost:4173/interative-world/`로 엽니다(포트가 사용 중이면 서버에 표시된 주소를 따르세요).
+
+GitHub에서 처음 한 번 설정하세요.
+
+1. [저장소 Pages 설정](https://github.com/kyyjj0312-ops/interative-world/settings/pages)에서 **Build and deployment → Source → GitHub Actions**를 선택합니다. [GitHub 공식 안내](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)를 참고하세요.
+2. **Settings → Actions → General**에서 Actions 사용이 허용되어 있는지 확인합니다. 워크플로는 `actions/*` 공식 액션을 사용하며 필요한 배포 권한을 파일에 선언했습니다. 별도 토큰이나 Secret은 필요하지 않습니다.
+3. 변경한 소스와 `.github/workflows/deploy.yml`을 커밋한 뒤 `main`에 push합니다. **Actions → Deploy to GitHub Pages**에서 `build`, `deploy`가 모두 성공했는지 확인합니다. Pages 설정 전에 실행되어 실패했다면 설정 후 **Re-run all jobs**를 누르세요. 이후에는 `main`에 push할 때마다 자동 배포됩니다. **Run workflow**로 수동 실행할 수도 있습니다.
+
+`.github/workflows/deploy.yml`은 `npm ci` → `npm run build` → `dist/` 업로드 → Pages 배포를 실행합니다. `dist/`는 Git에 추가하지 않아도 됩니다.
+
+정적 파일 경로는 TypeScript·React 코드에서 `${import.meta.env.BASE_URL}mochi/grape-character.png`처럼 구성합니다. HTML의 `href`·`src`와 CSS의 `url()` 경로는 Vite가 빌드할 때 `base`에 맞춰 변환합니다. MediaPipe 모델·WASM, 이미지, 폰트는 `public/`에서 함께 배포됩니다. 각 체험은 `?room=...` 쿼리로 열리므로 별도 라우팅이나 404 우회 설정이 필요하지 않습니다.
+
+저장소 이름을 바꾸면 `base`와 위 주소도 수정하세요. 사용자 사이트(`<사용자명>.github.io` 저장소) 또는 사용자 지정 도메인으로 배포할 경우 `base: '/'`를 사용합니다. [Vite 공식 배포 안내](https://vite.dev/guide/static-deploy#github-pages)
 
 ## 시각적 참고
 

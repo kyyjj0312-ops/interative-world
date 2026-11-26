@@ -88,7 +88,7 @@ export class MochiFood {
   }
 
   async load() {
-    const image = await new TextureLoader().loadAsync('/mochi/grape-character.png')
+    const image = await new TextureLoader().loadAsync(`${import.meta.env.BASE_URL}mochi/grape-character.png`)
     image.colorSpace = SRGBColorSpace
     this.fruit.material.map = image; this.fruit.material.needsUpdate = true
     this.textures.push(image); this.ready = true

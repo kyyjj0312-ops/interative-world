@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 
 export default defineConfig({
+  base: '/interative-world/',
   worker: { format: 'es' },
   build: {
     rolldownOptions: {
