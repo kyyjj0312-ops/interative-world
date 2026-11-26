@@ -1,0 +1,114 @@
+:root { color: #f2e9dc; background: #131a36; color-scheme: dark; font-family: Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; -webkit-font-smoothing: antialiased; }
+@font-face { font-family: 'Archivo Black'; src: url('/fonts/ArchivoBlack-Regular.ttf') format('truetype'); font-display: swap; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+button { font: inherit; cursor: pointer; }
+button:disabled { cursor: wait; opacity: .65; }
+a:focus-visible, button:focus-visible, .maple-field:focus-visible { outline: 2px solid #ffd5a2; outline-offset: 4px; }
+[hidden] { display: none !important; }
+.maple { position: relative; isolation: isolate; width: 100%; height: 100svh; min-height: 360px; overflow: hidden; }
+.maple-field, .maple-field > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.maple-field { touch-action: manipulation; cursor: crosshair; }
+.maple-field:focus-visible { outline-offset: -5px; }
+#maple-scenery { object-fit: cover; image-rendering: pixelated; }
+#maple-video { object-fit: cover; transform: scaleX(-1); }
+.maple-wash { pointer-events: none; background: linear-gradient(180deg, #11152c48, transparent 27%, transparent 65%, #101529cc); }
+.maple-live .maple-wash { background: linear-gradient(180deg, #11152c9c, transparent 25%, transparent 68%, #101529df); }
+.maple-field > .maple-sword-standby { display: none; inset: clamp(154px, 23%, 196px) 4% auto auto; width: auto; height: auto; padding: 7px 10px; align-items: center; gap: 8px; background: #18213ae6; border: 1px solid #8391ad66; color: #dfdcea; font-size: 11px; pointer-events: none; }
+.maple-sword-standby img { width: 24px; height: 24px; image-rendering: pixelated; }
+.maple-sword-waiting .maple-field > .maple-sword-standby { display: flex; }
+.maple-header, .maple-bottom { position: absolute; z-index: 2; left: max(4%, env(safe-area-inset-left)); right: max(4%, env(safe-area-inset-right)); pointer-events: none; }
+.maple-header { top: max(25px, env(safe-area-inset-top)); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.maple-header a { pointer-events: auto; color: #e9d9c6; text-decoration: none; font: 700 10px monospace; letter-spacing: 1.6px; text-shadow: 0 2px #12192b; padding: 10px 0; white-space: nowrap; }
+.maple-header a span { color: #ffd098; font-size: 16px; margin-right: 6px; }
+.maple-camera { display: flex; align-items: center; gap: 11px; padding: 5px 5px 5px 12px; background: #18213ae6; border: 1px solid #8391ad66; box-shadow: 3px 3px #0b1428a8; }
+.maple-camera span { font-size: 11px; }
+.maple-signal { flex: 0 0 6px; height: 6px; background: #f6a064; }
+.maple-live .maple-signal { background: #9cdbba; }
+.maple-camera button { pointer-events: auto; color: #232943; background: #f4bc85; min-height: 34px; padding: 0 14px; font-size: 12px; font-weight: 800; border: 1px solid #fff0c4; box-shadow: inset 0 -3px #cb8768; white-space: nowrap; }
+.maple-camera button:hover { background: #ffd39d; }
+.maple-intro { position: absolute; left: 7%; top: 25%; color: #f8ebd6; pointer-events: none; text-shadow: 0 3px #141b37; }
+.maple-kicker { display: flex; align-items: center; gap: 9px; color: #ffd298; letter-spacing: 3.2px; font: 700 10px monospace; }
+.maple-kicker span { width: 6px; height: 6px; background: #ffac70; box-shadow: 3px 3px #aa5c58; }
+.maple-intro h1 { margin: 14px 0 10px; font: 900 clamp(47px, 9.2vw, 146px)/.88 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; letter-spacing: -.075em; }
+.maple-intro h1 span { display: inline-block; color: #f4ae7b; font-size: .36em; vertical-align: top; margin: -.1em 0 0 .32em; }
+.maple-intro p { margin: 25px 0 0; font-size: clamp(12px, 1.15vw, 16px); line-height: 1.8; color: #dfdcea; }
+.maple-live .maple-intro { top: 84px; left: 4%; }
+.maple-live .maple-intro h1 { font-size: clamp(23px, 3.5vw, 49px); margin: 0; }
+.maple-live .maple-kicker, .maple-live .maple-intro p { display: none; }
+.maple-fight { position: absolute; top: max(96px, calc(env(safe-area-inset-top) + 67px)); right: 4%; display: grid; justify-items: end; gap: 6px; text-shadow: 0 2px 4px #11152e, 0 1px #11152e; pointer-events: none; }
+.maple-fight > span:first-child { display: flex; align-items: center; gap: 9px; font: 700 10px monospace; letter-spacing: 1.5px; color: #f1bd9b; }
+.maple-fight strong { font: 24px 'Archivo Black', sans-serif; letter-spacing: -.08em; color: #fff0d6; }
+.maple-fight > span:last-child { color: #e8e8f6; font-size: 11px; }
+.maple-bottom { bottom: max(18px, env(safe-area-inset-bottom)); }
+.maple-inventory { display: flex; align-items: center; gap: 9px; width: max-content; max-width: 100%; margin: 0 0 8px; padding: 5px 7px; background: #18213ae6; border: 1px solid #8391ad66; color: #ffe1b8; font-size: 10px; pointer-events: auto; }
+.maple-inventory > span { white-space: nowrap; }
+.maple-inventory-slots { display: flex; align-items: center; gap: 4px; min-height: 27px; max-width: min(70vw, 340px); overflow-x: auto; }
+.maple-inventory-slots small { color: #d3c6c8; white-space: nowrap; }
+.maple-inventory-slots button { display: grid; place-items: center; flex: 0 0 32px; width: 32px; height: 27px; padding: 1px; background: #253450; border: 1px solid #677a9c; }
+.maple-inventory-slots button[aria-pressed="true"] { border-color: #ffd5a2; background: #554054; }
+.maple-inventory-slots canvas { max-width: 100%; max-height: 23px; object-fit: contain; image-rendering: pixelated; }
+#maple-instructions { margin: 0 0 11px; font-size: 11px; color: #e8e4ea; text-align: right; text-shadow: 0 1px 3px #111529, 0 2px #111529; }
+#maple-instructions span { margin: 0 4px 0 10px; color: #ffd198; font: 700 10px monospace; }
+#maple-instructions .maple-live-help, .maple-live #maple-instructions .maple-practice-help { display: none; }
+.maple-live #maple-instructions .maple-live-help { display: inline; }
+.maple-hud { position: relative; pointer-events: auto; min-height: 86px; display: grid; grid-template-columns: minmax(135px, .7fr) 1.3fr auto; align-items: center; gap: 25px; padding: 12px 17px; background: #202b46f5; border: 2px solid #7d8ca6; box-shadow: inset 0 0 0 2px #172136, inset 0 5px #435373, 0 5px #111a31; }
+.maple-class { display: flex; align-items: center; gap: 13px; }
+.maple-class b { display: block; font-size: 14px; margin-bottom: 6px; white-space: nowrap; }
+.maple-class small { display: block; font: 700 9px monospace; letter-spacing: 1.4px; color: #b4a7ad; white-space: nowrap; }
+.maple-crest { width: 40px; height: 40px; background: #363850; border: 1px solid #a88c85; box-shadow: inset 0 0 0 3px #28293e; display: grid; place-items: center; }
+.maple-crest i { width: 16px; height: 22px; background: linear-gradient(90deg, #e5a56d 50%, #f8cd9d 50%); clip-path: polygon(0 0, 100% 0, 100% 60%, 78% 60%, 78% 77%, 61% 77%, 61% 100%, 39% 100%, 39% 77%, 22% 77%, 22% 60%, 0 60%); }
+.maple-vitals { display: grid; gap: 8px; min-width: 0; }
+.maple-vital { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: center; font: 700 12px monospace; }
+.maple-vital > span { color: #e4e1ec; }
+.maple-meter { position: relative; min-width: 0; height: 18px; background: #10172c; border: 1px solid #9b9ab1; box-shadow: inset 0 0 0 1px #0c1225; text-align: center; }
+.maple-meter i { display: block; position: absolute; inset: 2px auto 2px 2px; width: calc(var(--fill, 100%) - 4px); max-width: calc(100% - 4px); background: linear-gradient(180deg, #f1a297 0 35%, #d86e7b 35% 73%, #a54f6e 73% 100%); }
+.maple-mp i { background: linear-gradient(180deg, #a4e3ec 0 35%, #62b7dc 35% 73%, #4d7eb8 73% 100%); }
+.maple-meter b { position: relative; line-height: 16px; font-size: 10px; color: #fffbef; text-shadow: 0 1px 2px #192138, 1px 1px #192138; white-space: nowrap; }
+.maple-skills { display: grid; gap: 5px; }
+#maple-skill-label { font-size: 10px; color: #eac2ab; text-align: right; }
+.maple-slots { display: flex; gap: 5px; }
+.maple-slots button { width: 45px; height: 43px; position: relative; display: grid; place-items: center; background: #19233c; border: 1px solid #707f9a; box-shadow: inset 0 0 0 2px #24334d; color: #d9e4f4; }
+.maple-slots button[aria-pressed="true"] { background: #3b3549; border-color: #ffd3a1; box-shadow: inset 0 0 0 2px #b5826666, 0 0 10px #ca8a4d55; }
+.maple-slots button:hover { background: #384462; }
+.maple-slots kbd { position: absolute; top: 2px; left: 4px; font: 8px monospace; }
+.maple-skill-icon { display: block; width: 26px; height: 26px; background: linear-gradient(135deg, var(--spark) 0 47%, var(--skill) 47% 100%); clip-path: polygon(91% 7%,91% 27%,82% 27%,82% 42%,65% 42%,65% 60%,49% 60%,49% 72%,29% 72%,29% 84%,9% 84%,9% 70%,20% 70%,20% 53%,36% 53%,36% 36%,51% 36%,51% 25%,70% 25%,70% 7%); }
+.maple-skill-icon.icon-0 { width: 19px; clip-path: none; background: repeating-linear-gradient(90deg, var(--spark) 0 2px, var(--skill) 2px 3px, transparent 3px 7px); transform: skew(-23deg) scaleY(.78); }
+.maple-skill-icon.icon-1 { transform: scaleX(-1) rotate(24deg); }
+.maple-skill-icon.icon-2 { transform: rotate(-55deg); }
+.maple-skill-icon.icon-3 { clip-path: polygon(45% 0,56% 0,56% 23%,68% 23%,68% 34%,83% 34%,83% 44%,100% 44%,100% 55%,78% 55%,78% 68%,66% 68%,66% 81%,56% 81%,56% 100%,45% 100%,45% 80%,35% 80%,35% 67%,21% 67%,21% 55%,0 55%,0 44%,22% 44%,22% 34%,34% 34%,34% 23%,45% 23%); }
+.maple-message { position: absolute; z-index: 3; top: 146px; right: 4%; max-width: min(350px, 91%); margin: 0; border: 1px solid #a78c8d; background: #19213aea; color: #ffe4bd; padding: 10px 13px; font-size: 12px; line-height: 1.6; pointer-events: none; }
+.maple-message:empty { display: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+@media (max-width: 680px) {
+  .maple-header { top: max(16px, env(safe-area-inset-top)); }
+  .maple-camera { gap: 7px; padding-left: 9px; }
+  .maple-camera span { font-size: 9px; }
+  .maple-camera button { font-size: 11px; padding-inline: 10px; }
+  .maple-intro { left: 7%; top: 30%; }
+  .maple-intro h1 { font-size: clamp(40px, 11.6vw, 70px); }
+  .maple-intro p { margin-top: 16px; }
+  .maple-live .maple-intro { top: 83px; }
+  .maple-fight { top: 78px; }
+  .maple-fight strong { font-size: 19px; }
+  .maple-fight > span:last-child { font-size: 9px; }
+  .maple-bottom { bottom: max(12px, env(safe-area-inset-bottom)); }
+  .maple-hud { min-height: 69px; grid-template-columns: 1fr auto; gap: 9px; padding: 9px; }
+  .maple-class { display: none; }
+  .maple-vital { grid-template-columns: 16px 1fr; gap: 5px; font-size: 10px; }
+  .maple-meter { height: 15px; }
+  .maple-meter b { line-height: 13px; font-size: 9px; }
+  .maple-slots { gap: 3px; }
+  .maple-slots button { width: 34px; height: 34px; }
+  .maple-skill-icon { width: 21px; height: 21px; }
+  #maple-instructions { margin-bottom: 7px; font-size: 9px; }
+  #maple-instructions span { font-size: 8px; margin-left: 6px; }
+}
+@media (max-height: 500px) {
+  .maple-intro { top: 23%; }
+  .maple-intro h1 { font-size: clamp(33px, 7vw, 66px); }
+  .maple-intro p { margin-top: 10px; }
+  .maple-header { top: 12px; }
+  .maple-bottom { bottom: 10px; }
+  .maple-hud { min-height: 62px; padding-block: 7px; }
+}

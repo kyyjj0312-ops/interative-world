@@ -1,0 +1,52 @@
+@font-face { font-family: 'Archivo Black'; src: url('/fonts/ArchivoBlack-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+:root { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #233545; background: #e5ebea; color-scheme: light; font-synthesis: none; -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; }
+body { margin: 0; overflow-x: hidden; }
+button, canvas { -webkit-tap-highlight-color: transparent; }
+.bubble-page { position: relative; width: 100%; height: 100svh; min-height: 360px; overflow: hidden; isolation: isolate; }
+#bubble-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; outline: none; }
+#bubble-canvas:active { cursor: grabbing; }
+#bubble-canvas:focus-visible { outline: 2px solid #3454c4; outline-offset: -7px; }
+.sheet-shade { position: absolute; inset: 0; pointer-events: none; z-index: 1; background: linear-gradient(180deg, #eff2eeef, #eff2eea0 95px, transparent 200px, transparent calc(100% - 130px), #dbe3e5d9); }
+.bubble-header { position: absolute; top: max(27px, env(safe-area-inset-top)); left: 34px; right: 34px; display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; z-index: 2; pointer-events: none; }
+.room-eyebrow, .pop-meter, .bubble-footer > span { font-family: 'SFMono-Regular', Consolas, monospace; }
+.room-eyebrow { font-size: 8px; color: #50636f; letter-spacing: 1.8px; }
+h1 { font-size: 29px; letter-spacing: -1.5px; line-height: 1.2; font-weight: 750; margin: 12px 0 7px; color: #203343; }
+.room-title p { font-size: 11px; letter-spacing: .2px; color: #61727b; margin: 0; }
+.room-tools { display: flex; gap: 26px; align-items: center; }
+.pop-meter { display: flex; flex-direction: column; gap: 5px; text-align: right; padding-top: 1px; }
+.pop-meter > span { font-size: 7px; letter-spacing: 1.5px; color: #667b86; }
+.pop-meter strong { font-weight: 400; font-size: 23px; color: #334d5c; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.sound-button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 13px; border: 1px solid #5d77842e; border-radius: 24px; background: #f5f8f3a8; color: #314a59; cursor: pointer; font: inherit; font-size: 11px; pointer-events: auto; backdrop-filter: blur(5px); }
+.sound-button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.sound-button[aria-pressed='false'] svg { opacity: .4; }
+.sound-button:hover { background: #fff; }
+.sound-button:focus-visible { outline: 2px solid #3454c4; outline-offset: 4px; }
+.bubble-footer { position: absolute; bottom: max(25px, env(safe-area-inset-bottom)); left: 25px; right: 25px; z-index: 2; text-align: center; pointer-events: none; }
+.bubble-footer > span:first-child { font-size: 8px; letter-spacing: 1.8px; color: #516a78; }
+.bubble-footer p { font-size: 12px; line-height: 1.8; color: #415c6d; margin: 9px 0 6px; word-break: keep-all; }
+.bubble-footer .hand-warning { font-family: inherit; font-size: 10px; letter-spacing: .2px; color: #71838f; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@media (max-width: 600px) {
+  .bubble-header { top: max(23px, env(safe-area-inset-top)); left: 23px; right: 23px; gap: 12px; }
+  .room-eyebrow { font-size: 7px; letter-spacing: 1px; }
+  h1 { font-size: 25px; margin-top: 12px; }
+  .room-title p { font-size: 10px; }
+  .room-tools { flex-direction: column-reverse; align-items: flex-end; gap: 13px; }
+  .sound-button { min-height: 40px; padding: 0 10px; font-size: 10px; }
+  .sound-button svg { width: 16px; height: 16px; }
+  .pop-meter strong { font-size: 20px; }
+  .pop-meter > span { font-size: 6px; }
+  .bubble-footer { left: 24px; right: 24px; }
+  .bubble-footer p { font-size: 11px; }
+  .bubble-footer > span:first-child { font-size: 7px; }
+}
+@media (max-height: 500px) {
+  .bubble-header { top: 17px; left: 23px; right: 23px; }
+  .room-title p, .hand-warning { display: none; }
+  h1 { font-size: 22px; margin-top: 8px; }
+  .room-tools { flex-direction: row; }
+  .bubble-footer { bottom: 16px; }
+  .bubble-footer p { margin-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

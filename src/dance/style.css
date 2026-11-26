@@ -1,0 +1,84 @@
+@font-face { font-family: 'Archivo Black'; src: url('/fonts/ArchivoBlack-Regular.ttf') format('truetype'); font-display: swap; }
+:root { background: #101219; color: #f1f1f4; color-scheme: dark; font-family: Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid #ffb082; outline-offset: 4px; }
+.dance {
+  --muted: #a3a9b8;
+  --edge: #333744;
+  --accent: #ffad7c;
+  --mono: 10px/1.3 'SFMono-Regular', Menlo, Consolas, monospace;
+  width: min(1536px, 100%); margin: 0 auto; padding: 24px clamp(19px, 4.6vw, 72px) 18px;
+}
+.dance-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--edge); padding-bottom: 16px; color: var(--muted); font: var(--mono); letter-spacing: .12em; }
+.dance-header a { color: #f0eff4; text-decoration: none; white-space: nowrap; }
+.dance-header a span { color: var(--accent); margin-right: 5px; font-size: 15px; }
+.dance-intro { display: flex; justify-content: space-between; align-items: end; margin: 24px 0 20px; gap: 16px; }
+.dance-intro h1 { margin: 0; font: 400 clamp(30px, 5.15vw, 77px)/.95 'Archivo Black', Arial, sans-serif; letter-spacing: -.063em; }
+.dance-intro em { color: var(--accent); font-style: normal; }
+.dance-intro p { margin: 0 1px 1px 0; text-align: right; color: #c1c4ce; font-size: 12px; line-height: 1.65; word-break: keep-all; }
+.dance-stage {
+  position: relative; overflow: hidden; isolation: isolate; border: 1px solid #444552;
+  height: clamp(445px, 71svh, 775px);
+  background: radial-gradient(ellipse at 51% 45%, #3a4054 0%, #252b3b 25%, #181c29 54%, #141722 79%);
+}
+.dance-stage::before {
+  content: ''; z-index: -1; position: absolute; inset: 0;
+  background-image: linear-gradient(#95a8cd13 1px, transparent 1px), linear-gradient(90deg, #95a8cd13 1px, transparent 1px);
+  background-size: 34px 34px; background-position: 50% 50%;
+  mask-image: radial-gradient(ellipse at center, #000 0%, #000b 52%, transparent 90%);
+}
+.dance-stage::after {
+  content: ''; pointer-events: none; position: absolute; z-index: -1; inset: 0;
+  background: linear-gradient(90deg, transparent calc(50% - .5px), #a7b4cd29 calc(50% - .5px), #a7b4cd29 calc(50% + .5px), transparent calc(50% + .5px));
+  mask-image: linear-gradient(transparent 4%, #000 28%, #000 70%, transparent 93%);
+}
+#dance-canvas { display: block; width: 100%; height: 100%; }
+.dance-stage-top { position: absolute; top: 15px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; color: #dce0ed; font: var(--mono); letter-spacing: .12em; pointer-events: none; }
+.dance-stage-top i { display: inline-block; width: 6px; height: 6px; margin-right: 5px; background: var(--accent); }
+#dance-status { min-width: 91px; padding: 7px 9px; text-align: center; color: #c2c9da; border: 1px solid #626e8766; background: #1a1e2be6; }
+#dance-status[data-state="live"] { color: #bce9db; border-color: #7fd7bd63; }
+#dance-status[data-state="waiting"] { color: #ffd2b5; border-color: #ffad7c5e; }
+.dance-camera { position: absolute; left: 16px; bottom: 16px; width: clamp(164px, 17vw, 226px); padding: 9px; background: #181b26f0; border: 1px solid #505665; }
+.dance-camera-title { display: flex; justify-content: space-between; gap: 5px; margin: 0 0 8px; color: #dadfeb; font: var(--mono); letter-spacing: .055em; }
+.dance-camera-title span + span { color: #a2aabe; font-size: .88em; }
+.dance-preview { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #12151e; border: 1px solid #323b4b; }
+.dance-preview video, #dance-landmarks, #dance-empty { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dance-preview video { object-fit: contain; transform: scaleX(-1); }
+#dance-landmarks { pointer-events: none; }
+#dance-empty {
+  display: grid; align-content: center; justify-items: center; gap: 7px; color: #a5adbd;
+  font-size: 10px; background-image: radial-gradient(#747f9b40 .8px, transparent .8px); background-size: 11px 11px;
+}
+.dance-camera-icon { width: 24px; height: 17px; border: 1px solid #a5adbd; border-radius: 3px; display: grid; place-items: center; }
+.dance-camera-icon::after { content: ''; width: 6px; height: 6px; border: 1px solid #a5adbd; border-radius: 50%; }
+#dance-enable { width: 100%; min-height: 38px; margin-top: 8px; display: flex; align-items: center; justify-content: space-between; padding: 0 9px; border: 1px solid #ffc199; color: #2f1b14; background: var(--accent); font: 700 11px Arial, sans-serif; cursor: pointer; }
+#dance-enable:hover { background: #ffbf99; }
+#dance-enable[aria-pressed="true"] { background: #282631; color: #ffd2b9; border-color: #ae806a; }
+#dance-enable:disabled { opacity: .55; cursor: default; }
+#dance-canvas { cursor: grab; touch-action: pan-y; }
+#dance-canvas:active { cursor: grabbing; }
+.dance-views { position: absolute; right: 16px; bottom: 16px; display: flex; border: 1px solid #505665; background: #181b26f0; }
+.dance-views button { min-height: 36px; border: 0; padding: 0 11px; color: #d9dfec; background: transparent; font: inherit; font-size: 11px; cursor: pointer; }
+.dance-views button + button { border-left: 1px solid #505665; }
+.dance-views button[aria-pressed="true"] { color: #ffbe98; background: #302735; }
+.dance-unavailable { position: absolute; inset: 0; display: grid; place-items: center; background: #12151de6; padding: 24px; text-align: center; }
+.dance-footer { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 11px; color: var(--muted); }
+.dance-footer p { margin: 0; font-size: 11px; line-height: 1.55; word-break: keep-all; }
+.dance-footer span { white-space: nowrap; font: var(--mono); letter-spacing: .10em; }
+@media (max-width: 720px) {
+  .dance-intro { display: block; margin: 19px 0 14px; }
+  .dance-intro h1 { font-size: clamp(27px, 7.2vw, 54px); }
+  .dance-intro p { margin-top: 8px; text-align: left; }
+  .dance-intro p br { display: none; }
+  .dance-stage { height: clamp(460px, 70svh, 620px); }
+  .dance-stage-top { inset: 9px 9px auto; }
+  .dance-camera { left: 9px; bottom: 9px; width: clamp(115px, 34vw, 170px); padding: 6px; }
+  .dance-camera-title { margin-bottom: 5px; }
+  .dance-camera-title span + span { display: none; }
+  #dance-enable { margin-top: 5px; min-height: 33px; }
+  .dance-views { right: 9px; bottom: 9px; }
+  .dance-views button { padding: 0 8px; }
+  .dance-footer { flex-wrap: wrap; gap: 5px 12px; }
+}

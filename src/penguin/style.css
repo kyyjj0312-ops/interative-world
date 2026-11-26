@@ -1,0 +1,56 @@
+:root { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #39342f; background: #f3eee5; color-scheme: light; font-synthesis: none; -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, a, canvas { -webkit-tap-highlight-color: transparent; }
+.penguin-page { --orb-size: min(68svh, 640px, 86vw); position: relative; width: 100%; height: 100svh; min-height: 460px; overflow: hidden; background: radial-gradient(ellipse at 50% 44%, #fcf8f1 0%, #f3eee5 65%, #ece5da 100%); touch-action: none; }
+.penguin-header { position: absolute; top: max(30px, env(safe-area-inset-top)); left: 4%; right: 4%; display: flex; justify-content: space-between; align-items: flex-start; z-index: 3; gap: 18px; }
+.penguin-brand { font-weight: 800; font-size: 30px; line-height: 1; letter-spacing: -2px; color: #39342f; text-decoration: none; }
+.penguin-brand span { font-size: 10px; vertical-align: top; letter-spacing: 0; margin-left: 3px; }
+.playroom-index, .character-eyebrow, .penguin-footer, #honk-sound { font-family: 'SFMono-Regular', Consolas, monospace; }
+.playroom-index { color: #8c8278; font-size: 8px; line-height: 1.8; letter-spacing: .9px; text-align: center; }
+.playroom-index b { font-weight: 400; color: #b19a85; font-size: 7px; }
+#honk-sound { display: flex; gap: 8px; align-items: center; border: 1px solid #8a776435; border-radius: 30px; min-height: 40px; padding: 0 14px; margin-top: -3px; background: #faf7f066; color: #74685e; font-size: 8px; letter-spacing: .7px; cursor: pointer; }
+.sound-dot { width: 5px; height: 5px; border-radius: 50%; background: #bc563d; }
+#honk-sound[aria-pressed='false'] .sound-dot { background: #b9b0a4; }
+#honk-sound:hover { background: #fffaf3; }
+a:focus-visible, button:focus-visible { outline: 2px solid #b9543b; outline-offset: 5px; }
+.clay-stage { position: absolute; inset: 0; }
+.character-eyebrow { position: absolute; top: calc(50% - var(--orb-size) / 2 - 37px); left: 0; right: 0; margin: 0; text-align: center; color: #a18a76; font-size: 8px; letter-spacing: 1.5px; }
+.character-eyebrow span { margin: 0 9px; color: #c2b3a3; }
+.clay-orb { position: absolute; width: var(--orb-size); height: var(--orb-size); left: 50%; top: 50%; transform: translate(-50%, -50%); overflow: hidden; border-radius: 50%; background: radial-gradient(circle at 37% 27%, #f5e6cf, #e6ceb7 53%, #d2b49b 100%); box-shadow: inset 0 0 45px #b79c7624, 0 25px 55px -30px #6c4e3840; }
+.clay-orb::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px #8061490d, inset -10px -15px 30px #5b3c2d0a; }
+#penguin-canvas { display: block; width: 100%; height: 100%; outline: none; cursor: crosshair; }
+#penguin-canvas:focus-visible { box-shadow: inset 0 0 0 3px #bd624c; border-radius: 50%; }
+.clay-speech { position: absolute; right: 10%; top: 22%; transform: rotate(8deg) translateY(5px) scale(.9); opacity: 0; pointer-events: none; color: #aa443c; font-size: clamp(18px, 3.4vw, 30px); font-weight: 850; letter-spacing: -1px; text-shadow: 1px 2px 0 #fff2dd; transition: opacity .12s, transform .16s; }
+.clay-speech.is-blowing { opacity: 1; transform: rotate(8deg) translateY(0) scale(1); }
+.character-caption { position: absolute; left: 20px; right: 20px; top: calc(50% + var(--orb-size) / 2 + 26px); text-align: center; pointer-events: none; }
+.character-caption h1 { margin: 0 0 10px; font-size: 20px; letter-spacing: -.8px; font-weight: 650; color: #51463e; }
+.character-caption h1 em { font-style: normal; color: #b25540; }
+.character-caption p { font-size: 11px; line-height: 1.8; color: #9e8c7a; margin: 0; word-break: keep-all; }
+.penguin-footer { position: absolute; bottom: max(22px, env(safe-area-inset-bottom)); left: 4%; right: 4%; display: flex; justify-content: space-between; gap: 14px; font-size: 7px; letter-spacing: .9px; line-height: 1.8; color: #a59a8f; pointer-events: none; }
+.penguin-footer > span:last-child { color: #b78168; }
+.scene-error { position: absolute; top: 40%; left: 12%; right: 12%; text-align: center; font-size: 13px; line-height: 1.8; color: #7e5a46; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@media (max-width: 640px) {
+  .penguin-page { --orb-size: min(86vw, 62svh); }
+  .penguin-header { left: 6%; right: 6%; top: max(27px, env(safe-area-inset-top)); }
+  .playroom-index { display: none; }
+  .penguin-brand { font-size: 27px; }
+  .character-eyebrow { font-size: 6px; letter-spacing: .9px; top: calc(50% - var(--orb-size) / 2 - 31px); }
+  .character-eyebrow span { margin: 0 6px; }
+  .character-caption { top: calc(50% + var(--orb-size) / 2 + 30px); }
+  .character-caption h1 { font-size: 19px; }
+  .character-caption p { font-size: 10px; }
+  .penguin-footer { left: 6%; right: 6%; font-size: 5px; letter-spacing: .4px; }
+  .penguin-footer > span:first-child { max-width: 45%; }
+}
+@media (max-height: 640px) {
+  .penguin-page { --orb-size: min(59svh, 75vw); min-height: 360px; }
+  .penguin-header { top: 18px; }
+  .character-eyebrow { top: calc(50% - var(--orb-size) / 2 - 22px); font-size: 6px; }
+  .character-caption { top: calc(50% + var(--orb-size) / 2 + 15px); }
+  .character-caption h1 { font-size: 16px; margin-bottom: 5px; }
+  .character-caption p { font-size: 9px; }
+  .penguin-footer { bottom: 12px; font-size: 5px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

@@ -1,0 +1,104 @@
+:root { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #3c472b; background: #f7f6ef; color-scheme: light; -webkit-font-smoothing: antialiased; font-synthesis: none; }
+* { box-sizing: border-box; }
+body { margin: 0; overflow-x: hidden; }
+button, a, canvas { -webkit-tap-highlight-color: transparent; }
+button { font-family: inherit; }
+button:disabled { cursor: default; opacity: .5; }
+button:focus-visible, a:focus-visible { outline: 2px solid #849c49; outline-offset: 5px; }
+.mochi-page { --unit: min(17.857svh, 22.9885vw); position: relative; height: 100svh; min-height: 440px; width: 100%; overflow: hidden; isolation: isolate; background: radial-gradient(ellipse at 51% 47%, #fffefa, #f7f6ef 64%, #f1f0e7); }
+#mochi-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; outline: none; touch-action: none; cursor: pointer; }
+#mochi-canvas:focus-visible { outline: 1px solid #91a96088; outline-offset: -8px; }
+[data-step='coat'] #mochi-canvas { cursor: none; }
+[data-step='wrap'] #mochi-canvas { cursor: grab; }
+[data-step='wrap'] #mochi-canvas:active { cursor: grabbing; }
+.mochi-header { position: absolute; top: max(29px, env(safe-area-inset-top)); left: 4.6%; right: 4.6%; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 4; }
+.mochi-brand { display: flex; flex-direction: column; align-items: center; color: #38452b; text-decoration: none; pointer-events: auto; }
+.mochi-brand strong { font-family: 'AppleMyungjo', 'Batang', Georgia, serif; font-size: 28px; font-weight: 600; letter-spacing: 3px; }
+.mochi-brand > span { font-family: monospace; font-size: 6px; letter-spacing: 1.5px; margin-top: 7px; }
+.mochi-edition, .mochi-corner, .mochi-title > p, .instruction-tag, .mochi-start, .mochi-footer-note, .mochi-steps b, .mochi-progress b { font-family: 'SFMono-Regular', Consolas, monospace; font-weight: 400; }
+.mochi-edition { padding-top: 5px; font-size: 8px; letter-spacing: .6px; line-height: 1.9; color: #969d87; text-align: center; }
+.mochi-edition b { font-weight: 400; font-size: 7px; color: #b0b49f; }
+.mochi-corner { display: flex; gap: 8px; align-items: center; padding-top: 8px; font-size: 8px; letter-spacing: .5px; color: #899372; }
+.mochi-corner i { width: 5px; height: 5px; border-radius: 50%; background: #a3b956; }
+.mochi-title { position: absolute; top: 24%; left: 5%; z-index: 2; pointer-events: none; }
+.mochi-title > p { margin: 0 0 22px; font-size: 7px; letter-spacing: 1.3px; color: #9da38a; }
+.mochi-title h1 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: clamp(48px, 5.2vw, 88px); letter-spacing: -3px; line-height: 1.07; color: #495a31; }
+.mochi-title h1 em { font-weight: 400; font-style: italic; color: #8fa448; }
+.mochi-ingredients { display: flex; gap: 13px; align-items: center; margin-top: 24px; font-size: 9px; color: #9a9f87; }
+.mochi-ingredients i { font-size: 13px; font-weight: 300; font-style: normal; color: #b6bca3; }
+.mochi-instruction { position: absolute; right: 4.8%; top: 45%; width: 195px; z-index: 3; pointer-events: none; }
+.instruction-tag { font-size: 7px; letter-spacing: .65px; color: #9ba77c; }
+.mochi-instruction h2 { margin: 18px 0 12px; font-size: 17px; font-weight: 500; letter-spacing: -.5px; color: #657546; }
+.mochi-instruction p { font-size: 11px; line-height: 1.9; color: #9aa189; margin: 0; word-break: keep-all; }
+.mochi-doodle { display: block; width: 83px; height: 50px; margin-top: 18px; margin-left: -26px; fill: none; stroke: #aaba7f; stroke-width: .8; stroke-linecap: round; stroke-linejoin: round; }
+.mochi-progress { position: relative; width: 126px; height: 2px; background: #dfe5ce; margin-top: 28px; }
+.mochi-progress > span { display: block; height: 100%; background: #9db75c; transition: width .15s; }
+.mochi-progress b { position: absolute; left: calc(100% + 12px); top: -5px; font-size: 9px; color: #83915f; }
+.mochi-caption { position: absolute; left: 10px; right: 10px; bottom: 22%; z-index: 3; text-align: center; pointer-events: none; }
+.mochi-caption > p { font-size: 12px; letter-spacing: .1px; font-weight: 400; color: #9aa185; margin: 0; }
+.mochi-caption > .completion-message { font-size: 15px; color: #637644; font-weight: 500; }
+.mochi-start { pointer-events: auto; border: none; border-bottom: 1px solid #afbd8c; background: transparent; padding: 13px 0; font-size: 10px; letter-spacing: 2px; color: #6d7f46; cursor: pointer; }
+.mochi-start > span { margin-left: 20px; font-size: 17px; }
+.second-click-hint { display: block; margin-top: 12px; font-size: 10px; color: #a7b18d; }
+.mochi-footer { position: absolute; bottom: max(33px, env(safe-area-inset-bottom)); left: 4.6%; right: 4.6%; display: flex; align-items: center; justify-content: space-between; gap: 20px; z-index: 4; pointer-events: none; }
+.mochi-footer-note { font-size: 7px; letter-spacing: 1px; line-height: 1.8; color: #adb39b; }
+.mochi-steps { display: flex; gap: 36px; }
+.mochi-steps > span { position: relative; display: flex; flex-direction: column; gap: 9px; padding-bottom: 15px; min-width: 65px; }
+.mochi-steps b { font-size: 8px; letter-spacing: .9px; color: #c2c6b6; }
+.mochi-steps span > span { font-size: 9px; color: #b3b9a4; }
+.mochi-steps i { position: absolute; bottom: 0; left: 0; right: 0; height: 1px; background: #e2e6d8; }
+.mochi-steps > .is-current b, .mochi-steps > .is-current > span { color: #6e853f; }
+.mochi-steps > .is-current i { background: #91aa55; }
+.mochi-steps > .is-done i { background: #bfcca3; }
+.mochi-auto { pointer-events: auto; display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 44px; padding: 0 17px; border: 1px solid #bec7a6; border-radius: 28px; background: transparent; font-size: 10px; color: #8c9a6b; cursor: pointer; }
+.mochi-auto span { font-size: 17px; }
+.mochi-auto:hover:not(:disabled) { color: #fffef7; background: #829a4b; border-color: #829a4b; }
+.make-again { font: 9px 'SFMono-Regular', Consolas, monospace; letter-spacing: 1px; border-color: #96aa68; color: #647d3a; }
+.wrap-guides { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.fold-guide { position: absolute; display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid #b5c58d; border-radius: 50%; background: #fffdf3d9; color: #8da157; font-size: 14px; transform: translate(-50%,-50%); transition: left .12s, top .12s; }
+.fold-guide.is-folded { opacity: .35; }
+.cream-cursor { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 6; opacity: 0; }
+.cream-cursor.is-visible { opacity: 1; }
+.cream-cursor > span { position: absolute; width: 33px; height: 36px; left: -16px; top: -18px; border-radius: 52% 48% 43% 57%; background: radial-gradient(at 35% 27%, #fff, #fffdf4cc 65%, #d8dcc366); box-shadow: 0 2px 8px #b1b89833; }
+.mochi-loading-grape { position: absolute; width: calc(var(--unit) * 2.5); height: auto; left: 50%; top: 50%; transform: translate(-50%,-50%); pointer-events: none; z-index: 1; }
+.mochi-error { position: absolute; left: 20%; right: 20%; bottom: 29%; color: #8f6b46; font-size: 12px; text-align: center; z-index: 8; }
+@media (max-width: 1100px) { .mochi-instruction { width: 155px; right: 4%; } .mochi-instruction h2 { font-size: 14px; } .mochi-instruction p { font-size: 10px; } .mochi-steps { gap: 22px; } .mochi-title h1 { font-size: 5.1vw; } .mochi-title > p { font-size: 6px; letter-spacing: .6px; } }
+@media (max-width: 700px) {
+  .mochi-header { left: 6%; right: 6%; top: max(24px, env(safe-area-inset-top)); }
+  .mochi-brand strong { font-size: 23px; }
+  .mochi-brand > span { font-size: 5px; letter-spacing: 1px; }
+  .mochi-edition { display: none; }
+  .mochi-corner { font-size: 6px; letter-spacing: .2px; padding-top: 9px; }
+  .mochi-title { top: 15%; left: 0; right: 0; text-align: center; }
+  .mochi-title > p { margin-bottom: 12px; font-size: 6px; letter-spacing: 1px; }
+  .mochi-title h1 { font-size: clamp(33px, 10.2vw, 56px); letter-spacing: -1.8px; line-height: 1.02; }
+  .mochi-title h1 br { display: none; }
+  .mochi-title h1 { max-width: 95%; margin: 0 auto; }
+  .mochi-ingredients { justify-content: center; font-size: 7px; gap: 10px; margin-top: 13px; }
+  .mochi-instruction { left: 24px; right: 24px; width: auto; top: auto; bottom: 24%; text-align: center; }
+  .instruction-tag { font-size: 6px; }
+  .mochi-instruction h2 { font-size: 14px; margin: 10px 0 7px; }
+  .mochi-instruction p { font-size: 10px; }
+  .mochi-doodle { display: none; }
+  .mochi-progress { margin: 14px auto 0; width: 110px; }
+  .mochi-progress b { font-size: 8px; }
+  .mochi-caption { bottom: 18.7%; }
+  .mochi-start { font-size: 8px; letter-spacing: 1.4px; padding: 9px 0; }
+  .mochi-caption > p { font-size: 9px; }
+  .mochi-caption > .completion-message { font-size: 12px; }
+  .mochi-footer { left: 6%; right: 6%; bottom: max(24px, env(safe-area-inset-bottom)); flex-direction: column; gap: 18px; }
+  .mochi-footer-note { display: none; }
+  .mochi-steps { width: 100%; justify-content: space-between; gap: 15px; }
+  .mochi-steps > span { min-width: 0; flex: 1; gap: 7px; padding-bottom: 10px; }
+  .mochi-steps b { font-size: 7px; }
+  .mochi-steps span > span { font-size: 8px; }
+  .mochi-auto { min-height: 36px; font-size: 9px; padding: 0 14px; }
+  .mochi-auto span { font-size: 15px; }
+  .fold-guide { width: 24px; height: 24px; font-size: 12px; }
+  .cream-cursor { display: none; }
+  .mochi-error { left: 9%; right: 9%; bottom: 33%; font-size: 10px; }
+}
+@media (max-height: 680px) and (min-width: 701px) { .mochi-title { top: 25%; } .mochi-title h1 { font-size: min(5vw,9vh); } .mochi-caption { bottom: 19%; } .mochi-header { top: 20px; } .mochi-footer { bottom: 23px; } }
+@media (max-height: 700px) and (max-width: 700px) { .mochi-title { top: 16%; } .mochi-title h1 { font-size: 8.2vw; } .mochi-ingredients { display: none; } .mochi-instruction { bottom: 27%; } .mochi-caption { bottom: 21%; } .mochi-footer { gap: 12px; bottom: 16px; } .mochi-steps > span { gap: 5px; padding-bottom: 8px; } .mochi-instruction h2 { font-size: 12px; margin: 7px 0 4px; } .mochi-instruction p { font-size: 9px; } }
+@media (max-height: 480px) { .mochi-page { min-height: 360px; } .mochi-header { top: 15px; } .mochi-edition, .mochi-corner, .mochi-ingredients, .mochi-title > p, .mochi-doodle { display: none; } .mochi-title { top: 26%; left: 4%; right: auto; width: 24%; text-align: left; } .mochi-title h1 { font-size: 4vw; max-width: none; } .mochi-title h1 br { display: block; } .mochi-instruction { top: 35%; bottom: auto; right: 3%; left: auto; width: 22%; text-align: left; } .mochi-instruction h2 { font-size: 12px; } .mochi-instruction p { font-size: 9px; } .mochi-footer { flex-direction: row; gap: 15px; } .mochi-steps { width: 50%; } .mochi-caption { bottom: 21%; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
