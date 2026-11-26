@@ -4,6 +4,7 @@ const room = new URL(window.location.href).searchParams.get('room')
 // A conditional import chain can be folded into one preload with only the last
 // branch's stylesheet by the build optimizer.
 const rooms: Record<string, () => Promise<unknown>> = {
+  'little-grove': () => import('./grove/main.ts'),
   'bubble-wrap': () => import('./bubble/main.ts'),
   mochi: () => import('./mochi/main.tsx'),
   'clay-penguin': () => import('./penguin/main.ts'),

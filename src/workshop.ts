@@ -16,6 +16,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
       <div class="edition"><span>INDEPENDENT CREATIVE CODING</span><span>ART / CODE / HUMAN INPUT</span></div>
       <div class="header-actions">
         <div class="live-mark"><i></i><span>LIVE EXPERIMENT<br><b>VOL. 001 — UNREPEATABLE</b></span></div>
+        <a class="bubble-launch penguin-launch" href="?room=little-grove" target="_blank" rel="noopener noreferrer">작은 숲별 ↗</a>
         <button class="bubble-launch" id="open-bubble" type="button" aria-label="뽁뽁이 놀이터를 새 창에서 열기">뽁뽁이 열기 <span aria-hidden="true">↗</span></button>
         <a class="bubble-launch penguin-launch mochi-launch" id="open-mochi" href="?room=mochi" target="_blank" rel="noopener noreferrer" aria-label="모찌 만들기를 새 탭에서 열기">모찌 만들기 <span aria-hidden="true">↗</span></a>
         <a class="bubble-launch penguin-launch" id="open-penguin" href="?room=clay-penguin" target="_blank" rel="noopener noreferrer" aria-label="클레이 펭귄을 새 탭에서 열기">펭귄 열기 <span aria-hidden="true">↗</span></a>
