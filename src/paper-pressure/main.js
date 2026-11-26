@@ -73,40 +73,42 @@ function samplePrint() {
   ctx.fillStyle = '#f5e7d1'
   ctx.font = '2.1px monospace'
   ctx.fillText('PAPER PRESSURE / SAMPLE', 4, 96)
-  return canvas
+  const outline = [
+    [50, 0],
+    [28, 2],
+    [13, 11],
+    [8, 26],
+    [8, 43],
+    [10, 59],
+    [15, 69],
+    [24, 78],
+    [39, 89],
+    [50, 93],
+    [62, 89],
+    [78, 78],
+    [86, 67],
+    [92, 57],
+    [93, 43],
+    [93, 25],
+    [88, 13],
+    [73, 3],
+  ].map(([x, y]) => ({ x: x / 100, y: y / 93 }))
+  const cropped = document.createElement('canvas')
+  cropped.width = canvas.width
+  cropped.height = Math.round(canvas.height * 0.93)
+  cropped.getContext('2d').drawImage(canvas, 0, 0)
+  return { image: cropped, outline }
 }
 
 function captureFrame() {
   const canvas = document.createElement('canvas')
-  canvas.width = 750
-  canvas.height = 960
+  const scale = Math.min(1, 960 / Math.max(video.videoWidth, video.videoHeight))
+  canvas.width = Math.max(1, Math.round(video.videoWidth * scale))
+  canvas.height = Math.max(1, Math.round(video.videoHeight * scale))
   const ctx = canvas.getContext('2d')
-  ctx.fillStyle = '#f7f1df'
-  ctx.fillRect(0, 0, canvas.width, canvas.height)
-
-  // Match the centered cover crop in the mirrored preview.
-  const viewport = video.getBoundingClientRect()
-  const contain = Math.max(
-    viewport.width / video.videoWidth,
-    viewport.height / video.videoHeight,
-  )
-  const sourceWidth = viewport.width / contain
-  const sourceHeight = viewport.height / contain
-  const cropWidth = Math.min(sourceWidth, (sourceHeight * 694) / 876)
-  const cropHeight = (cropWidth * 876) / 694
   ctx.translate(canvas.width, 0)
   ctx.scale(-1, 1)
-  ctx.drawImage(
-    video,
-    (video.videoWidth - cropWidth) / 2,
-    (video.videoHeight - cropHeight) / 2,
-    cropWidth,
-    cropHeight,
-    28,
-    28,
-    694,
-    876,
-  )
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
   return canvas
 }
 
@@ -122,7 +124,7 @@ function start() {
   camera.position.set(0, 0, 8)
 
   const paper = new Paper()
-  paper.setTexture(samplePrint())
+  paper.setPortrait(samplePrint())
   scene.add(paper.mesh)
   paper.mesh.rotation.z = -0.105
   const back = new T.Mesh(
@@ -227,13 +229,16 @@ function start() {
   }
   reset.onclick = () => {
     paper.reset()
-    message.textContent = '종이를 평평하게 폈어요.'
+    message.textContent = '얼굴 종이를 처음 모양으로 되돌렸어요.'
   }
 
   cameraButton.onclick = async () => {
     const attempt = ++cameraAttempt
     dialog.showModal()
     cameraMessage.textContent = '카메라 연결 중…'
+    void import('./portrait.js')
+      .then(({ preparePortrait }) => preparePortrait())
+      .catch(() => {})
     try {
       if (!navigator.mediaDevices?.getUserMedia)
         throw new Error('secure context required')
@@ -262,16 +267,37 @@ function start() {
   dialog.addEventListener('close', closeCamera)
   window.addEventListener('pagehide', closeCamera)
   let printedAt = -Infinity
-  photo.onclick = () => {
+  photo.onclick = async () => {
     if (!video.videoWidth || !stream) return
-    paper.setTexture(captureFrame())
-    paper.mesh.rotation.z = 0
-    printedAt = performance.now()
-    dialog.close()
-    cameraButton.firstChild.textContent = '다시 촬영하기 '
-    $('#mode').textContent = '촬영한 사진'
-    message.textContent =
-      '사진이 인화됐어요. 종이를 드래그하거나 접기를 눌러 보세요.'
+    const attempt = cameraAttempt
+    const frame = captureFrame()
+    photo.disabled = true
+    cameraMessage.textContent = '얼굴 윤곽을 오리고 있어요…'
+    try {
+      const { extractPortrait } = await import('./portrait.js')
+      const portrait = await extractPortrait(frame)
+      if (attempt !== cameraAttempt) return
+      if (!portrait) {
+        cameraMessage.textContent =
+          '얼굴 전체가 가이드 안에 들어오도록 정면을 보고 다시 찍어 주세요.'
+        return
+      }
+      paper.setPortrait(portrait)
+      paper.mesh.rotation.z = 0
+      printedAt = performance.now()
+      dialog.close()
+      cameraButton.firstChild.textContent = '다시 촬영하기 '
+      $('#mode').textContent = '촬영한 얼굴'
+      message.textContent =
+        '얼굴 윤곽만 종이로 만들었어요. 드래그하거나 접기를 눌러 보세요.'
+    } catch (error) {
+      console.error(error)
+      if (attempt === cameraAttempt)
+        cameraMessage.textContent =
+          '얼굴 인식 도구를 불러오지 못했어요. 다시 시도해 주세요.'
+    } finally {
+      if (attempt === cameraAttempt && stream) photo.disabled = false
+    }
   }
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')

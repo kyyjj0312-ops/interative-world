@@ -2,7 +2,6 @@ import * as T from 'three'
 
 const columns = 9
 const rows = 11
-const width = 2.5
 const height = 3.2
 const thickness = 0.067
 const stepTime = 1 / 120
@@ -26,32 +25,16 @@ export class Paper {
         const v =
           (y + (y === 0 || y === rows - 1 ? 0 : (random() - 0.5) * 0.5)) /
           (rows - 1)
-        const rest = new T.Vector3((u - 0.5) * width, (0.5 - v) * height, 0)
-        // Broad panels retain the central eye and nose area as the temples and chin tuck back.
-        const outline = [
-          0.57, 0.81, 0.96, 1, 0.98, 0.97, 0.95, 0.86, 0.73, 0.54, 0.23,
-        ]
-        const across = 2 * u - 1
-        const center = Math.max(0, 1 - Math.abs(across))
-        const cheek = 0.15 * Math.sin(Math.PI * v) * Math.sin(Math.PI * u)
-        const nose =
-          0.37 *
-          Math.max(0, 1 - 3.5 * Math.abs(across)) *
-          Math.max(0, 1 - 4.5 * Math.abs(v - 0.59))
-        const ridge =
-          Math.sin(2.4 * x + 1.45 * y) * (0.068 + Math.abs(across) * 0.055)
-        const folded = new T.Vector3(
-          rest.x * outline[y],
-          rest.y * 0.87 + 0.065 * Math.sin(x * 1.17 + y * 0.73),
-          0.27 * center - 0.2 * Math.abs(across) + nose + cheek + ridge,
-        )
+        const rest = new T.Vector3()
         this.nodes.push({
           rest,
-          folded,
+          folded: new T.Vector3(),
           pos: rest.clone(),
           old: rest.clone(),
           x,
           y,
+          u,
+          v,
         })
         uv.push(u, 1 - v)
         if (x >= columns - 1 || y >= rows - 1) continue
@@ -142,6 +125,52 @@ export class Paper {
       right = this.nodes[b].pos
     const length = left.distanceTo(right)
     return { left, right, length, original: length }
+  }
+
+  setPortrait({ image, outline, nose = { x: 0.5, y: 0.61 } }) {
+    const width = (height * image.width) / image.height
+    const uv = this.geometry.attributes.uv
+    for (const [index, node] of this.nodes.entries()) {
+      const v = T.MathUtils.lerp(0.019, 0.983, node.v)
+      const intersections = []
+      for (let i = 0; i < outline.length; i++) {
+        const a = outline[i],
+          b = outline[(i + 1) % outline.length]
+        if ((a.y <= v && b.y > v) || (b.y <= v && a.y > v)) {
+          intersections.push(
+            T.MathUtils.lerp(a.x, b.x, (v - a.y) / (b.y - a.y)),
+          )
+        }
+      }
+      const left = intersections.length ? Math.min(...intersections) : 0.49
+      const right = intersections.length ? Math.max(...intersections) : 0.51
+      const u = T.MathUtils.lerp(left, right, node.u)
+      const across = 2 * node.u - 1
+      const center = 1 - Math.abs(across)
+      const cheek = 0.14 * Math.sin(Math.PI * v) * Math.sin(Math.PI * node.u)
+      const bridge =
+        0.31 *
+        Math.max(0, 1 - 5 * Math.abs(u - nose.x)) *
+        Math.max(0, 1 - 5 * Math.abs(v - nose.y))
+      const ridge =
+        Math.sin(2.4 * node.x + 1.45 * node.y) *
+        (0.05 + Math.abs(across) * 0.075)
+      const relief =
+        0.18 * center - 0.18 * Math.abs(across) + cheek + bridge + ridge
+      node.rest.set((u - 0.5) * width, (0.5 - v) * height, relief * 0.44)
+      const tuck = 0.97 - 0.14 * Math.abs(across)
+      node.folded.set(
+        node.rest.x * tuck,
+        node.rest.y * 0.95 + 0.036 * Math.sin(node.x * 1.17 + node.y * 0.73),
+        relief,
+      )
+      uv.setXY(index, u, 1 - v)
+      node.pos.copy(node.rest)
+    }
+    uv.needsUpdate = true
+    for (const link of [...this.edges, ...this.hinges])
+      link.original = link.left.distanceTo(link.right)
+    this.setTexture(image)
   }
 
   setTexture(canvas) {
