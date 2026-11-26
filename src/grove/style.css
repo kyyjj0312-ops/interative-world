@@ -1,7 +1,7 @@
 :root {
   font-family: Arial, 'Apple SD Gothic Neo', sans-serif;
   color: #344e3e;
-  background: #f6f4e8;
+  background: #e8f1f7;
 }
 * {
   box-sizing: border-box;
@@ -17,9 +17,9 @@ body {
   overflow: hidden;
   background: radial-gradient(
     ellipse at 54% 48%,
-    #fffdf1 5%,
-    #eeefdf 69%,
-    #e2e7d4
+    #edf5fa 5%,
+    #c3d9e9 69%,
+    #a9c1da
   );
   color: #344e3e;
 }
@@ -71,7 +71,7 @@ body {
 .census {
   border: 1px solid #6c806c44;
   border-radius: 40px;
-  background: #fafbf0bb;
+  background: #f7fbffcc;
   color: inherit;
   padding: 9px 15px;
   font-size: 12px !important;

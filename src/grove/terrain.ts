@@ -3,7 +3,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const radius = 3
 const rad = Math.PI / 180
-const leaf = ['#63945b', '#83a65e', '#56885e', '#a1b869', '#789e59']
+const leaf = ['#8c7165', '#9c8073', '#847066', '#a88c79', '#94766b']
+const snow = '#f2f6fa'
 const fruit = ['#f5ad4b', '#ef9658', '#ed7860']
 const river = (lat: number) =>
   -18 + 19 * Math.sin((lat + 4) * 0.047) - lat * 0.32
@@ -91,17 +92,17 @@ export function createTerrain(): T.Group {
     return g
   }
 
-  // Paint paths, water, sandbanks and meadow flecks on one continuous sphere.
+  // Paint paths, ice and snow on one continuous sphere.
   const canvas = document.createElement('canvas')
   canvas.width = 2048
   canvas.height = 1024
   const ctx = canvas.getContext('2d')!
   const data = ctx.createImageData(canvas.width, canvas.height)
-  const grass = [156, 187, 113],
-    water = [102, 179, 178],
-    shallows = [148, 200, 182],
-    sand = [213, 202, 145],
-    path = [225, 202, 157]
+  const snowfield = [226, 237, 246],
+    ice = [150, 195, 223],
+    shallows = [185, 218, 236],
+    bank = [214, 230, 242],
+    path = [205, 191, 174]
   for (let y = 0; y < canvas.height; y++) {
     const lat = 90 - (y * 180) / canvas.height
     for (let x = 0; x < canvas.width; x++) {
@@ -114,11 +115,11 @@ export function createTerrain(): T.Group {
         Math.abs(delta(lon, 13 + 7 * Math.sin(lat * 0.08))) < 3.1 &&
         lat > road(lon) &&
         lat < 49
-      let rgb = grass
+      let rgb = snowfield
       if (lane < 3.4 || branch) rgb = path
-      if (shore < width + 1.6) rgb = sand
+      if (shore < width + 1.6) rgb = bank
       if (shore < width + 0.35) rgb = shallows
-      if (shore < width - 0.7) rgb = water
+      if (shore < width - 0.7) rgb = ice
       const v =
         (random() - 0.5) * 6 +
         3 * Math.sin(lon * 0.1 + lat * 0.08) +
@@ -135,7 +136,7 @@ export function createTerrain(): T.Group {
     const x = random() * canvas.width,
       y = random() * canvas.height
     ctx.fillStyle =
-      random() > 0.5 ? 'rgba(255,251,214,.22)' : 'rgba(68,102,59,.13)'
+      random() > 0.5 ? 'rgba(255,255,255,.64)' : 'rgba(120,156,190,.16)'
     ctx.beginPath()
     ctx.ellipse(x, y, 1 + random() * 2, 0.6 + random(), -0.35, 0, 2 * Math.PI)
     ctx.fill()
@@ -175,45 +176,52 @@ export function createTerrain(): T.Group {
     for (const side of [-1, 1]) {
       box(p, roof, 0.27 * side, 1.01, 0, 0.84, 0.13, 0.98).rotation.z =
         (-side * Math.PI) / 4
-      for (let j = 0; j < 5; j++) {
-        box(
-          p,
-          '#c27d59',
-          side * (0.08 + j * 0.104),
-          1.26 - j * 0.104,
-          0,
-          0.036,
-          0.027,
-          1,
-        ).rotation.z = (-side * Math.PI) / 4
-      }
+      box(p, snow, 0.25 * side, 1.11, 0, 0.76, 0.09, 0.99).rotation.z =
+        (-side * Math.PI) / 4
+      for (const z of [-0.32, -0.08, 0.15, 0.37])
+        oval(p, snow, side * 0.53, 0.84, z, 0.075, 0.06, 0.12)
       box(p, '#957353', side * 0.44, 0.42, 0.38, 0.057, 0.72, 0.038)
     }
     box(p, '#ad805b', 0, 0.76, 0.385, 0.96, 0.056, 0.035)
     for (const x of [-0.31, 0.31]) {
       box(p, '#f6e6bf', x, 0.46, 0.396, 0.235, 0.255, 0.045)
-      box(p, '#73979a', x, 0.47, 0.424, 0.19, 0.19, 0.018)
+      box(p, '#ffce7f', x, 0.47, 0.424, 0.19, 0.19, 0.018)
       box(p, '#aa7950', x, 0.47, 0.438, 0.018, 0.21, 0.022)
       box(p, '#aa7950', x, 0.47, 0.438, 0.21, 0.018, 0.022)
       box(p, '#b56f4f', x, 0.33, 0.44, 0.25, 0.045, 0.08)
     }
     box(p, '#98704c', 0, 0.3, 0.397, 0.215, 0.45, 0.046)
+    shape(
+      p,
+      new T.TorusGeometry(0.068, 0.017, 8, 18),
+      '#42684f',
+      0,
+      0.41,
+      0.431,
+    )
+    oval(p, '#c54844', 0, 0.36, 0.447, 0.035, 0.018, 0.013)
     oval(p, '#dfbb69', 0.065, 0.29, 0.427, 0.019, 0.019, 0.012)
     oval(p, '#9e7852', 0, 0.92, 0.38, 0.085, 0.085, 0.024)
     oval(p, '#86a6a0', 0, 0.92, 0.406, 0.057, 0.057, 0.014)
     box(p, '#d6c5a5', 0, 0.07, 0.51, 0.36, 0.09, 0.22)
     box(p, '#b4896f', 0.29, 1.15, -0.17, 0.145, 0.52, 0.15)
-    box(p, '#e5c3a1', 0.29, 1.43, -0.17, 0.19, 0.075, 0.19)
+    box(p, snow, 0.29, 1.43, -0.17, 0.19, 0.075, 0.19)
   }
   cottage(12, 46, 0.91, -0.14, '#c8754e')
   cottage(154, 35, 0.74, 0.24, '#7f9d9b')
   cottage(-119, -18, 0.72, -0.22, '#c38369')
 
-  function tree(lon: number, lat: number, s: number, pine: boolean) {
-    const p = patch(lon, lat, s, random() * 6)
+  function tree(
+    lon: number,
+    lat: number,
+    s: number,
+    pine: boolean,
+    festive = false,
+  ) {
+    const p = patch(lon, lat, s, festive ? 0 : random() * 6)
     cylinder(p, '#926b48', 0, 0.24, 0, 0.075, 0.107, 0.5)
     if (pine) {
-      for (let j = 0; j < 3; j++)
+      for (let j = 0; j < 3; j++) {
         cylinder(
           p,
           ['#456e54', '#56825a', '#75975d'][j],
@@ -225,11 +233,70 @@ export function createTerrain(): T.Group {
           0.52,
           12,
         )
+        cylinder(
+          p,
+          snow,
+          0,
+          0.577 + j * 0.22,
+          0,
+          0.014,
+          (0.34 - j * 0.064) * 0.74,
+          0.37,
+          12,
+        )
+        if (festive) {
+          for (let k = 0; k < 10; k++) {
+            const angle = (k * Math.PI) / 5 + j * 0.35
+            const r = (0.34 - j * 0.064) * 0.87
+            oval(
+              p,
+              fruit[(k + j) % fruit.length],
+              Math.sin(angle) * r,
+              0.33 + j * 0.22,
+              Math.cos(angle) * r,
+              0.043,
+              0.043,
+              0.043,
+            )
+          }
+        }
+      }
+      if (festive) {
+        const star = new T.Shape()
+        for (let i = 0; i < 10; i++) {
+          const angle = Math.PI / 2 + (i * Math.PI) / 5
+          const r = i % 2 === 0 ? 0.135 : 0.058
+          const x = Math.cos(angle) * r,
+            y = Math.sin(angle) * r
+          if (i === 0) star.moveTo(x, y)
+          else star.lineTo(x, y)
+        }
+        star.closePath()
+        shape(
+          p,
+          new T.ExtrudeGeometry(star, { depth: 0.05, bevelEnabled: false }),
+          '#e6ae45',
+          0,
+          1.26,
+          -0.025,
+        )
+      }
     } else {
       const c = leaf[Math.floor(random() * leaf.length)]
       oval(p, c, 0, 0.78, 0, 0.32, 0.38, 0.3)
+      oval(p, snow, 0, 1.02, 0, 0.23, 0.16, 0.22)
       for (let j = 0; j < 5; j++) {
         const a = (j * 2 * Math.PI) / 5
+        oval(
+          p,
+          snow,
+          Math.sin(a) * 0.23,
+          0.81,
+          Math.cos(a) * 0.21,
+          0.18,
+          0.12,
+          0.17,
+        )
         oval(
           p,
           c,
@@ -259,6 +326,26 @@ export function createTerrain(): T.Group {
       }
     }
   }
+  tree(35, 23, 1.28, true, true)
+  const snowman = patch(14, 1, 1)
+  oval(snowman, snow, 0, 0.19, 0, 0.23, 0.22, 0.22)
+  oval(snowman, snow, 0, 0.49, 0, 0.17, 0.17, 0.17)
+  cylinder(snowman, '#ac4847', 0, 0.365, 0, 0.145, 0.151, 0.045)
+  box(snowman, '#ac4847', 0.09, 0.29, 0.148, 0.075, 0.15, 0.022).rotation.z =
+    0.14
+  for (const x of [-0.057, 0.057])
+    oval(snowman, '#443b3a', x, 0.535, 0.152, 0.023, 0.025, 0.02)
+  cylinder(snowman, '#e99553', 0, 0.49, 0.182, 0.004, 0.034, 0.12).rotation.x =
+    Math.PI / 2
+  for (const [x, z, color] of [
+    [0.36, 0.12, '#aa494b'],
+    [0.55, -0.07, '#587b68'],
+  ] as const) {
+    const gifts = patch(35, 23, 1)
+    box(gifts, color, x, 0.105, z, 0.18, 0.21, 0.18)
+    box(gifts, '#e6b96c', x, 0.115, z, 0.046, 0.22, 0.184)
+    box(gifts, '#e6b96c', x, 0.115, z, 0.184, 0.22, 0.046)
+  }
   const trees: { lon: number; lat: number }[] = []
   for (let i = 0; i < 360 && trees.length < 56; i++) {
     const lon = random() * 360 - 180,
@@ -272,6 +359,8 @@ export function createTerrain(): T.Group {
     if (
       [
         [12, 46],
+        [35, 23],
+        [14, 1],
         [154, 35],
         [-119, -18],
       ].some(([a, b]) => Math.hypot(delta(a, lon) * cos, b - lat) < 23)
@@ -304,6 +393,7 @@ export function createTerrain(): T.Group {
     for (const x of [-0.46, 0, 0.46])
       cylinder(bridge, '#966e4b', x, 0.14, z, 0.025, 0.03, 0.32)
     box(bridge, '#bf966a', 0, 0.255, z, 0.99, 0.035, 0.036)
+    box(bridge, snow, 0, 0.278, z, 0.99, 0.018, 0.041)
   }
   for (let i = 0; i < 160; i++) {
     const lon = random() * 360 - 180,
@@ -321,7 +411,7 @@ export function createTerrain(): T.Group {
       for (let j = 0; j < 3; j++) {
         const x = random() * 0.13,
           z = random() * 0.13
-        oval(p, '#6e984f', x, 0.035, z, 0.023, 0.059, 0.022)
+        oval(p, '#778c81', x, 0.035, z, 0.023, 0.059, 0.022)
         if (i % 3 !== 0)
           oval(
             p,

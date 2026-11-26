@@ -3,13 +3,14 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { createTerrain } from './terrain'
 import { createFigurine } from './figurine'
 import { setupEnrollment, residents, save, type Resident } from './enroll'
+import { createSnowfall } from './snowfall'
 import './style.css'
 
 document.title = '작은 숲별 · Little Grove'
 const leaf =
   '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M4 7c11-2 15 3 14 13C8 22 4 16 4 7Zm15 8C18 7 22 3 29 3c1 8-3 13-10 12Z"/><path d="M9 12q9 8 10 16m-3-9 8-10" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
 document.querySelector('#app')!.innerHTML =
-  `<main class="grove"><div class="stage"></div><header><a href="./">${leaf} Little Grove</a><button class="reset" title="처음 시점으로">⌖ <span>전체 보기</span></button></header><section class="identity"><small>LITTLE GROVE</small><h1>작은 숲별<span>.</span></h1><p>나의 작은 행성</p></section><div class="census"><i></i> 주민 <b>0</b>명</div><div class="dock"><button class="join">${leaf} 입주하기 <span>＋</span></button><p>드래그로 회전 · 스크롤로 확대</p></div><div class="announcement" role="status"></div>
+  `<main class="grove"><div class="stage"></div><header><a href="./">${leaf} Little Grove</a><button class="reset" title="처음 시점으로">⌖ <span>전체 보기</span></button></header><section class="identity"><small>WINTER IN LITTLE GROVE</small><h1>작은 숲별<span>.</span></h1><p>눈 내리는 크리스마스 마을</p></section><div class="census"><i></i> 주민 <b>0</b>명</div><div class="dock"><button class="join">${leaf} 입주하기 <span>＋</span></button><p>드래그로 회전 · 스크롤로 확대</p></div><div class="announcement" role="status"></div>
 <dialog><form><button type="button" class="close" aria-label="닫기">×</button><small>LITTLE GROVE</small><h2>숲별에 입주하기</h2><label>주민 이름<input required maxlength="16" name="name" placeholder="이름을 입력해 주세요"></label><label>캐릭터 이미지<img class="sample" hidden alt="선택한 캐릭터"><input type="file" accept="image/*" required></label><div class="capture"><video hidden muted playsinline></video><img class="portrait" hidden alt="촬영한 얼굴"><button type="button" class="shutter">카메라 켜고 촬영</button></div><p>얼굴을 중앙에 맞추면 5초 후 촬영해요. 사진과 주민은 이 브라우저에 저장돼요.</p><div role="status" aria-live="polite"></div><button class="complete" type="submit" disabled>입주 완료</button></form></dialog></main>`
 const stage = document.querySelector<HTMLDivElement>('.stage')!
 const announcement = document.querySelector<HTMLElement>('.announcement')!
@@ -23,6 +24,9 @@ async function start() {
   const scene = new T.Scene(),
     world = new T.Group()
   scene.add(world)
+  const snowfall = createSnowfall()
+  scene.add(snowfall.points)
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   world.add(createTerrain())
   const camera = new T.PerspectiveCamera(39, 1, 0.1, 100)
   const controls = new OrbitControls(camera, renderer.domElement)
@@ -32,7 +36,7 @@ async function start() {
   controls.maxDistance = 22
   controls.rotateSpeed = 0.65
   controls.autoRotateSpeed = 0.35
-  scene.add(new T.HemisphereLight(0xfffae8, 0xb5bea0, 2))
+  scene.add(new T.HemisphereLight(0xeaf3ff, 0x9eb2c0, 1.9))
   const sun = new T.DirectionalLight(0xffefd7, 2.1)
   sun.position.set(-5, 8, 6)
   sun.castShadow = true
@@ -179,6 +183,7 @@ async function start() {
       camera.position.lerp(point.multiplyScalar(8.1), k)
     }
     controls.update(dt)
+    if (!reducedMotion.matches) snowfall.update(time, dt)
     renderer.render(scene, camera)
     for (const w of walkers) {
       normal.copy(w.node.position).normalize()
