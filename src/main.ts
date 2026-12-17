@@ -18,5 +18,14 @@ const rooms: Record<string, () => Promise<unknown>> = {
   'humanoid-dance': () => import('./dance/main.ts'),
 }
 
+const canonicalUrl = new URL('https://kyyjj0312-ops.github.io/interative-world/')
+if (room && Object.hasOwn(rooms, room)) {
+  canonicalUrl.searchParams.set('room', room === 'watertouch' ? 'water-touch' : room)
+}
+const canonicalLink = document.createElement('link')
+canonicalLink.rel = 'canonical'
+canonicalLink.href = canonicalUrl.href
+document.head.append(canonicalLink)
+
 const loadRoom = room && Object.hasOwn(rooms, room) ? rooms[room] : () => import('./workshop.ts')
 void loadRoom()
